@@ -1,0 +1,287 @@
+/* ============================================================
+   Farben – hier kannst du das Farbschema an einer Stelle ändern
+   ============================================================ */
+:root {
+  --tannengruen: #0f2a1f;
+  --tannengruen-hell: #173d2d;
+  --weinrot: #9b1c24;
+  --weinrot-hell: #b8262f;
+  --gold: #d4af37;
+  --gold-hell: #f1d98a;
+  --creme: #fbf6ea;
+  --papier: #fffdf7;
+  --tinte: #2b2420;
+  --grau: #6f655c;
+  --fehler: #b42318;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--schrift-text), system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--tinte);
+  background:
+    radial-gradient(ellipse at top, rgba(212, 175, 55, 0.18), transparent 60%),
+    linear-gradient(180deg, var(--tannengruen) 0%, #0a1f16 100%);
+  background-attachment: fixed;
+}
+
+h1, h2, legend { font-family: var(--schrift-titel), Georgia, serif; }
+
+a { color: var(--weinrot); }
+
+/* ---------- Leise fallender Schnee ---------- */
+.schnee {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+    radial-gradient(2px 2px at 120px 80px, rgba(255,255,255,.8), transparent),
+    radial-gradient(1.5px 1.5px at 200px 150px, #fff, transparent),
+    radial-gradient(2.5px 2.5px at 280px 40px, rgba(255,255,255,.7), transparent),
+    radial-gradient(1.5px 1.5px at 330px 200px, #fff, transparent);
+  background-size: 360px 260px;
+  opacity: 0.45;
+  animation: schneefall 22s linear infinite;
+}
+@keyframes schneefall { to { background-position: 60px 260px; } }
+@media (prefers-reduced-motion: reduce) { .schnee { animation: none; } }
+
+/* ---------- Seitenaufbau ---------- */
+.inhalt {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+.kopf { text-align: center; color: var(--creme); padding: 28px 4px 12px; }
+.kopf-zeile { color: var(--gold-hell); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.8rem; margin: 0 0 10px; }
+.kopf h1 {
+  font-size: clamp(1.9rem, 6vw, 2.9rem);
+  line-height: 1.15;
+  margin: 0 0 14px;
+  background: linear-gradient(180deg, var(--gold-hell), var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.kopf-text { max-width: 560px; margin: 0 auto; color: rgba(251, 246, 234, 0.9); font-size: 1.05rem; }
+
+.schritte {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 24px 0 28px;
+}
+.schritte div {
+  text-align: center;
+  color: var(--creme);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: var(--radius);
+  padding: 14px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.schritte span { font-size: 1.6rem; }
+.schritte strong { font-size: 0.92rem; line-height: 1.2; }
+.schritte small { color: rgba(251, 246, 234, 0.7); font-size: 0.78rem; }
+
+/* ---------- Karten ---------- */
+.karte {
+  background: var(--papier);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 0 0 4px var(--papier), inset 0 0 0 5px rgba(212, 175, 55, 0.45);
+  padding: 22px 18px;
+  margin: 0 0 20px;
+  min-width: 0;
+}
+fieldset.karte { padding-top: 8px; }
+legend {
+  float: left;
+  width: 100%;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--tannengruen);
+  padding: 14px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+legend + * { clear: both; }
+.nummer {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--weinrot);
+  color: #fff;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+/* ---------- Felder ---------- */
+.feld { margin-bottom: 18px; clear: both; }
+.feld:last-child { margin-bottom: 0; }
+.feld-reihe { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+label { display: block; font-weight: 600; margin-bottom: 6px; color: var(--tannengruen); }
+.optional { font-weight: 400; color: var(--grau); font-size: 0.9em; }
+.hinweis { color: var(--grau); font-size: 0.9rem; margin: 6px 0 0; }
+
+input[type="text"], input[type="email"], select {
+  width: 100%;
+  font: inherit;
+  font-size: 16px; /* verhindert das Hineinzoomen auf dem iPhone */
+  padding: 12px 14px;
+  border: 1.5px solid #d8cdb5;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--tinte);
+  min-height: 48px;
+}
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239b1c24' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 38px;
+}
+input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.3); }
+
+.feld:has(.feld-fehler) > input,
+.feld:has(.feld-fehler) > select,
+.feld:has(.feld-fehler) .foto-upload { border-color: var(--fehler); }
+.feld-fehler { color: var(--fehler); font-size: 0.9rem; margin: 6px 0 0; font-weight: 600; }
+
+.haekchen { display: flex; gap: 12px; align-items: flex-start; font-weight: 400; color: var(--tinte); cursor: pointer; font-size: 0.95rem; }
+.haekchen input { width: 22px; height: 22px; margin: 2px 0 0; flex-shrink: 0; accent-color: var(--weinrot); }
+
+/* ---------- Fotos ---------- */
+.foto-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+.foto-feld:first-child { grid-column: 1 / -1; }
+.foto-titel { display: block; font-weight: 600; color: var(--tannengruen); margin-bottom: 6px; }
+.foto-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 130px;
+  padding: 14px;
+  border: 2px dashed var(--gold);
+  border-radius: 12px;
+  background: var(--creme);
+  text-align: center;
+  font-weight: 500;
+  color: var(--grau);
+  cursor: pointer;
+  margin: 0;
+}
+.foto-upload:hover { background: #f6eed9; }
+.foto-upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.foto-upload:focus-within { box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.4); }
+.foto-symbol { font-size: 1.8rem; }
+.foto-vorschau { position: relative; }
+.foto-vorschau img {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 3px solid var(--gold);
+}
+.foto-feld:first-child .foto-vorschau img { height: 260px; }
+.foto-vorschau .knopf-klein { position: absolute; right: 8px; bottom: 8px; }
+
+/* ---------- Vorschau des Textes ---------- */
+.vorschau {
+  background: linear-gradient(180deg, #fff8e6, var(--papier));
+}
+.vorschau h2 { margin: 0; color: var(--tannengruen); font-size: 1.3rem; }
+.skript { padding-left: 22px; margin: 14px 0 0; font-style: italic; }
+.skript li { margin-bottom: 8px; }
+.skript-foto { font-style: normal; font-size: 0.8rem; color: var(--weinrot); white-space: nowrap; }
+
+/* ---------- Knöpfe ---------- */
+.knopf-haupt {
+  display: block;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(180deg, var(--weinrot-hell), var(--weinrot));
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  padding: 16px 24px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(155, 28, 36, 0.45);
+}
+.knopf-haupt:hover { filter: brightness(1.08); }
+.knopf-haupt:disabled { opacity: 0.6; cursor: wait; }
+.knopf-klein {
+  font: inherit;
+  font-size: 0.85rem;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid var(--grau);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.server-fehler {
+  background: #fdecea;
+  border: 1px solid var(--fehler);
+  color: var(--fehler);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-weight: 600;
+}
+
+.datenschutz-kurz { text-align: center; color: rgba(251, 246, 234, 0.8); font-size: 0.9rem; margin-top: 18px; }
+
+/* ---------- Danke-Seite & Rechtstexte ---------- */
+.danke { text-align: center; margin-top: 40px; }
+.danke h1 { color: var(--tannengruen); margin: 0 0 10px; }
+.danke-symbol { font-size: 3.5rem; margin: 0; }
+.danke .knopf-haupt { margin-top: 20px; }
+
+.rechtstext h1 { color: var(--tannengruen); margin-top: 0; }
+.rechtstext h2 { color: var(--tannengruen); font-size: 1.15rem; margin-top: 24px; }
+.entwurf { background: #fff4d6; border: 1px solid var(--gold); border-radius: 8px; padding: 8px 12px; font-weight: 600; }
+
+.fusszeile {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  padding: 20px 16px 36px;
+  font-size: 0.9rem;
+}
+.fusszeile a { color: rgba(251, 246, 234, 0.75); }
+
+/* ---------- Handy ---------- */
+@media (max-width: 560px) {
+  .feld-reihe, .foto-raster { grid-template-columns: 1fr; }
+  .karte { padding: 18px 14px; }
+  .schritte { gap: 6px; }
+  .schritte strong { font-size: 0.8rem; }
+}

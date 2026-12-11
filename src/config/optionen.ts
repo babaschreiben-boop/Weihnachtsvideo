@@ -1,0 +1,163 @@
+/**
+ * ============================================================
+ *  HIER KANNST DU ALLE AUSWAHL-TEXTE SELBST ÄNDERN
+ * ============================================================
+ *
+ * Jede Auswahl hat drei Teile:
+ *   id      – ein interner Name, nur Kleinbuchstaben, keine Leerzeichen.
+ *             Bitte NICHT mehr ändern, sobald echte Bestellungen laufen.
+ *   label   – das sehen die Eltern im Auswahlmenü.
+ *   text    – das sagt der Weihnachtsmann im Video.
+ *             {name} wird automatisch durch den Vornamen des Kindes ersetzt.
+ *
+ * Tipps:
+ *  - Alle Texte sprechen das Kind mit "du" an. So muss man nicht wissen,
+ *    ob es ein Junge oder ein Mädchen ist.
+ *  - Neue Auswahl hinzufügen: eine Zeile kopieren, id/label/text anpassen.
+ *  - Achte auf die Anführungszeichen "..." und das Komma am Zeilenende.
+ */
+
+export type Option = { id: string; label: string; text: string };
+
+/* ---------- Feste Texte (immer im Video) ---------- */
+
+export const begruessung =
+  "Ho, ho, ho! Hallo {name}! Hier spricht der Weihnachtsmann, direkt vom Nordpol.";
+
+/** {alter} wird durch das Alter in Worten ersetzt, z. B. "fünf Jahre". */
+export const alterSatz =
+  "Ich habe in meinem goldenen Buch nachgeschaut: Du bist jetzt schon {alter} alt. Wie schnell die Zeit vergeht!";
+
+/** {besteller} wird durch den Text der Auswahl "Wer bestellt das Video?" ersetzt. */
+export const bestellerSatz = "Und stell dir vor: Ich habe einen Brief {besteller} bekommen.";
+
+export const abschied =
+  "So, {name}, jetzt muss ich aber zurück in meine Werkstatt, die Wichtel warten schon. Ich wünsche dir und deiner Familie ein wunderschönes Weihnachtsfest. Ho, ho, ho!";
+
+/* ---------- Alter ---------- */
+
+export const alterOptionen = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+
+const zahlWorte = [
+  "", "ein", "zwei", "drei", "vier", "fünf", "sechs",
+  "sieben", "acht", "neun", "zehn", "elf", "zwölf",
+];
+
+export function alterInWorten(alter: number): string {
+  if (alter === 1) return "ein Jahr";
+  return `${zahlWorte[alter] ?? alter} Jahre`;
+}
+
+/* ---------- Wer bestellt das Video? ---------- */
+/* Der text wird in den Satz "Ich habe einen Brief ___ bekommen." eingesetzt. */
+
+export const bestellerOptionen: Option[] = [
+  { id: "mama", label: "Mama", text: "von deiner Mama" },
+  { id: "papa", label: "Papa", text: "von deinem Papa" },
+  { id: "eltern", label: "Mama und Papa", text: "von deiner Mama und deinem Papa" },
+  { id: "oma", label: "Oma", text: "von deiner Oma" },
+  { id: "opa", label: "Opa", text: "von deinem Opa" },
+  { id: "grosseltern", label: "Oma und Opa", text: "von deiner Oma und deinem Opa" },
+  { id: "tante", label: "Tante", text: "von deiner Tante" },
+  { id: "onkel", label: "Onkel", text: "von deinem Onkel" },
+  { id: "patentante", label: "Patentante", text: "von deiner Patentante" },
+  { id: "patenonkel", label: "Patenonkel", text: "von deinem Patenonkel" },
+  { id: "andere", label: "Jemand anderes", text: "von jemandem, der dich ganz doll lieb hat" },
+];
+
+/* ---------- Lieblingsbeschäftigung ---------- */
+
+export const lieblingsbeschaeftigungOptionen: Option[] = [
+  { id: "malen", label: "Malen und Basteln", text: "Darin steht, dass du ganz wunderbar malen und basteln kannst. Meine Wichtel bewundern deine Kunstwerke!" },
+  { id: "lego", label: "Bauen mit Bausteinen", text: "Darin steht, dass du die tollsten Sachen mit Bausteinen baust. Vielleicht kannst du meinen Wichteln mal etwas zeigen?" },
+  { id: "fussball", label: "Fußball spielen", text: "Darin steht, dass du so gerne Fußball spielst. Sogar meine Rentiere haben schon von deinen Toren gehört!" },
+  { id: "lesen", label: "Bücher lesen und vorlesen lassen", text: "Darin steht, dass du Bücher und Geschichten über alles liebst. Das freut mich sehr, ich lese nämlich auch so gern." },
+  { id: "draussen", label: "Draußen spielen und toben", text: "Darin steht, dass du am liebsten draußen spielst und tobst. Frische Luft ist das Beste, das sagen meine Rentiere auch." },
+  { id: "tiere", label: "Tiere", text: "Darin steht, dass du Tiere ganz besonders lieb hast. Meine Rentiere lassen dich herzlich grüßen!" },
+  { id: "musik", label: "Musik, Singen und Tanzen", text: "Darin steht, dass du so gerne singst und tanzt. Hier am Nordpol tanzen die Wichtel auch jeden Abend." },
+  { id: "rollenspiel", label: "Puppen, Figuren und Rollenspiele", text: "Darin steht, dass du dir die schönsten Geschichten mit deinen Spielfiguren ausdenkst. So viel Fantasie!" },
+  { id: "fahrrad", label: "Fahrrad, Roller oder Laufrad fahren", text: "Darin steht, dass du schon richtig gut Fahrrad und Roller fährst. Fast so schnell wie mein Schlitten!" },
+  { id: "kochen", label: "Backen und Kochen", text: "Darin steht, dass du so gerne in der Küche hilfst und backst. Vielleicht backst du mir ja ein paar Plätzchen?" },
+];
+
+/* ---------- Lob ---------- */
+
+export const lobOptionen: Option[] = [
+  { id: "aufraeumen", label: "Räumt schön auf", text: "Ich habe gehört, dass du dein Zimmer schön aufräumst. Das finde ich ganz große Klasse!" },
+  { id: "geschwister", label: "Hilft den Geschwistern", text: "Ich habe gehört, dass du deinen Geschwistern so lieb hilfst. Darauf bin ich sehr stolz." },
+  { id: "zahnarzt", label: "War mutig beim Zahnarzt", text: "Ich habe gehört, dass du beim Zahnarzt ganz besonders mutig warst. Alle Achtung!" },
+  { id: "teilen", label: "Teilt gerne", text: "Ich habe gehört, dass du gerne mit anderen teilst. Das ist etwas ganz Wertvolles." },
+  { id: "helfen", label: "Hilft im Haushalt", text: "Ich habe gehört, dass du zu Hause fleißig mithilfst. So ein toller Helfer ist Gold wert!" },
+  { id: "schule", label: "Gibt sich in Kita oder Schule viel Mühe", text: "Ich habe gehört, dass du dir in der Kita und in der Schule ganz viel Mühe gibst. Weiter so!" },
+  { id: "freundlich", label: "Ist freundlich zu anderen", text: "Ich habe gehört, dass du immer freundlich und lieb zu anderen bist. Das macht die Welt ein bisschen schöner." },
+  { id: "zaehne", label: "Putzt fleißig die Zähne", text: "Ich habe gehört, dass du jeden Tag fleißig deine Zähne putzt. Da strahlt ja dein Lächeln bis zum Nordpol!" },
+  { id: "schlafen", label: "Geht gut ins Bett", text: "Ich habe gehört, dass du abends ganz brav ins Bett gehst. Das ist prima, denn im Schlaf wächst man." },
+  { id: "neues", label: "Hat etwas Neues gelernt", text: "Ich habe gehört, dass du in diesem Jahr etwas ganz Neues gelernt hast. Ich bin so stolz auf dich!" },
+];
+
+/* ---------- Allgemeine Bemerkung über das Kind ---------- */
+
+export const bemerkungOptionen: Option[] = [
+  { id: "sonnenschein", label: "Ist ein echter Sonnenschein", text: "Weißt du was, {name}? Du bist ein echter kleiner Sonnenschein." },
+  { id: "gross", label: "Ist richtig groß geworden", text: "Weißt du was, {name}? Du bist in diesem Jahr richtig groß geworden." },
+  { id: "lachen", label: "Hat ein wunderbares Lachen", text: "Weißt du was, {name}? Dein Lachen ist so ansteckend, das hört man bis zum Nordpol." },
+  { id: "neugierig", label: "Ist neugierig und klug", text: "Weißt du was, {name}? Du bist so neugierig und klug, du stellst die besten Fragen." },
+  { id: "herz", label: "Hat ein großes Herz", text: "Weißt du was, {name}? Du hast ein ganz großes Herz." },
+  { id: "mutig", label: "Ist mutig", text: "Weißt du was, {name}? Du bist ganz schön mutig geworden." },
+  { id: "witzig", label: "Bringt alle zum Lachen", text: "Weißt du was, {name}? Du bringst alle zum Lachen, sogar meine Wichtel." },
+];
+
+/* ---------- Herzenswunsch ---------- */
+
+export const herzenswunschOptionen: Option[] = [
+  { id: "ueberraschung", label: "Keine Angabe (Überraschung)", text: "Was unter dem Baum liegt, verrate ich dir natürlich noch nicht. Das bleibt eine Überraschung!" },
+  { id: "kuscheltier", label: "Ein Kuscheltier", text: "Ich weiß auch, dass du dir ein Kuscheltier wünschst. Meine Wichtel geben sich ganz viel Mühe." },
+  { id: "fahrrad", label: "Ein Fahrrad oder Roller", text: "Ich weiß auch, dass du dir ein Fahrrad oder einen Roller wünschst. Mal sehen, ob das auf meinen Schlitten passt!" },
+  { id: "bausteine", label: "Bausteine", text: "Ich weiß auch, dass du dir Bausteine wünschst. Meine Wichtel sortieren schon fleißig." },
+  { id: "puppe", label: "Eine Puppe oder Spielfiguren", text: "Ich weiß auch, dass du dir eine Puppe oder Spielfiguren wünschst. Ich schaue mal, was ich tun kann." },
+  { id: "buch", label: "Ein Buch", text: "Ich weiß auch, dass du dir ein schönes Buch wünschst. Das ist ein wunderbarer Wunsch." },
+  { id: "spiel", label: "Ein Spiel", text: "Ich weiß auch, dass du dir ein Spiel wünschst. Das spielt ihr dann bestimmt alle zusammen." },
+  { id: "malsachen", label: "Malsachen", text: "Ich weiß auch, dass du dir neue Malsachen wünschst. Damit malst du bestimmt die schönsten Bilder." },
+];
+
+/* ---------- Nachricht des Weihnachtsmanns ---------- */
+
+export const nachrichtOptionen: Option[] = [
+  { id: "stolz", label: "Ich bin stolz auf dich", text: "Ich möchte dir etwas Wichtiges sagen, {name}: Ich bin sehr stolz auf dich." },
+  { id: "liebgehabt", label: "Du wirst sehr lieb gehabt", text: "Ich möchte dir etwas Wichtiges sagen, {name}: Du wirst ganz, ganz doll lieb gehabt." },
+  { id: "einzigartig", label: "Du bist einzigartig", text: "Ich möchte dir etwas Wichtiges sagen, {name}: Es gibt dich nur ein einziges Mal auf der ganzen Welt, und das ist wunderbar." },
+  { id: "liste", label: "Du stehst auf der Liste der braven Kinder", text: "Ich möchte dir etwas Wichtiges sagen, {name}: Du stehst auf meiner Liste der lieben Kinder. Ganz weit oben!" },
+  { id: "glauben", label: "Glaub immer an dich", text: "Ich möchte dir etwas Wichtiges sagen, {name}: Glaub immer an dich, du kannst so vieles schaffen." },
+];
+
+/* ---------- Empfehlung des Weihnachtsmanns ---------- */
+
+export const empfehlungOptionen: Option[] = [
+  { id: "zuhoeren", label: "Gut zuhören", text: "Und für das neue Jahr habe ich einen Tipp für dich: Hör immer gut zu, wenn dir jemand etwas erklärt." },
+  { id: "gemuese", label: "Mehr Gemüse essen", text: "Und für das neue Jahr habe ich einen Tipp für dich: Iss schön dein Gemüse. Meine Rentiere lieben Karotten!" },
+  { id: "aufraeumen", label: "Öfter aufräumen", text: "Und für das neue Jahr habe ich einen Tipp für dich: Räum dein Zimmer öfter auf, dann findest du alles viel schneller." },
+  { id: "geschwister", label: "Lieb zu den Geschwistern sein", text: "Und für das neue Jahr habe ich einen Tipp für dich: Sei immer lieb zu deinen Geschwistern." },
+  { id: "schlafen", label: "Früh schlafen gehen", text: "Und für das neue Jahr habe ich einen Tipp für dich: Geh abends früh ins Bett, dann hast du viel Kraft zum Spielen." },
+  { id: "zaehne", label: "Zähne putzen", text: "Und für das neue Jahr habe ich einen Tipp für dich: Putz deine Zähne jeden Morgen und jeden Abend." },
+  { id: "bitte-danke", label: "Bitte und Danke sagen", text: "Und für das neue Jahr habe ich einen Tipp für dich: Vergiss nie die Zauberwörter Bitte und Danke." },
+  { id: "mut", label: "Neues ausprobieren", text: "Und für das neue Jahr habe ich einen Tipp für dich: Trau dich, Neues auszuprobieren. Du kannst mehr, als du denkst!" },
+];
+
+/* ---------- Wer ist auf dem Familienfoto? ---------- */
+
+export const familienfotoOptionen: Option[] = [
+  { id: "familie", label: "Die ganze Familie", text: "Und hier sehe ich deine ganze Familie. Was für eine schöne Familie!" },
+  { id: "geschwister", label: "Geschwister", text: "Und hier sehe ich deine Geschwister. Ihr seid ein tolles Team!" },
+  { id: "grosseltern", label: "Oma und/oder Opa", text: "Und hier sehe ich deine Großeltern. Die haben dich bestimmt ganz doll lieb." },
+  { id: "freund", label: "Beste Freundin / bester Freund", text: "Und hier sehe ich deinen besten Freund oder deine beste Freundin. Echte Freunde sind ein großes Geschenk." },
+  { id: "haustier", label: "Haustier", text: "Und hier sehe ich dein Haustier. Wie süß! Grüß es schön von meinen Rentieren." },
+];
+
+/* ---------- Texte zu den freiwilligen Fotos ---------- */
+/* Werden nur gesprochen, wenn das jeweilige Foto hochgeladen wurde. */
+
+export const fotoTexte = {
+  brief: "Schau mal, das hier liegt auf meinem Schreibtisch. Das kenne ich doch!",
+  besteller: "Und hier ist ein Bild von der Person, die mir den Brief über dich geschrieben hat.",
+  zuhause: "Und das hier ist dein Zuhause. Da komme ich an Heiligabend vorbei. Ich kenne den Weg genau!",
+};
