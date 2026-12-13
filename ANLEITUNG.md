@@ -97,3 +97,33 @@ ca. 140 Hörproben (mit dem Modell Turbo/Flash oft doppelt so viele). Derselbe N
 
 Solange noch keine echten Weihnachtsmann-Clips eingetragen sind, zeigt das Video einen grünen Platzhalter
 mit Untertiteln. Die Clips trägst du später in `src/config/video.ts` ein.
+
+## Schritt 3: Stimme, goldenes Buch, Musik
+
+**Einmalig in Supabase ausführen** (SQL Editor → New query → Run):
+```sql
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('audio', 'audio', false, 10485760, array['audio/mpeg'])
+on conflict (id) do nothing;
+
+insert into storage.buckets (id, name, public)
+values ('vorlagen', 'vorlagen', true)
+on conflict (id) do nothing;
+```
+- `audio` (privat): die gesprochenen Texte – enthalten den Namen des Kindes.
+- `vorlagen` (öffentlich): deine Musik und später die Weihnachtsmann-Clips. **Nie Kundendaten hineinlegen!**
+
+**Hintergrundmusik eintragen:**
+1. Lizenzfreie Musik suchen, z. B. https://pixabay.com/music/ → Suche „christmas“ oder „christmas calm“.
+   Ruhige Instrumentalstücke ohne Gesang passen am besten unter die Stimme.
+2. MP3 herunterladen.
+3. Supabase → **Storage** → Bucket **vorlagen** → **Upload file**.
+4. Auf die hochgeladene Datei klicken → **„Get URL“** → Adresse kopieren.
+5. In `src/config/video.ts` bei `musik` → `url: ""` die Adresse zwischen die Anführungszeichen setzen.
+
+**Weitere Einstellungen** in `src/config/video.ts`: Lautstärke der Musik, Pausen zwischen den Sätzen,
+Untertitel an/aus.
+
+**ElevenLabs-Verbrauch:** Ein ganzes Video hat ca. 800–1.200 Zeichen.
+Kostenloser Tarif ≈ 10 Videos/Monat, Starter ≈ 30 Videos, Creator ≈ 100 Videos.
+Wie viel ein Video verbraucht hat, steht nach jeder Bestellung im Terminal (🎙️).

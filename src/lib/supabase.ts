@@ -40,7 +40,7 @@ export type BestellungZeile = {
   vorname: string;
   email: string;
   angaben: Record<string, unknown>;
-  skript: { id: string; text: string; foto?: string }[];
+  skript: { id: string; text: string; sprechText?: string; foto?: string }[];
   fotos: string[];
   render_id: string | null;
   video_url: string | null;

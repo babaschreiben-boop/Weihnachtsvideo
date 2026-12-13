@@ -33,3 +33,18 @@ grant select, insert, update, delete on table public.bestellungen to service_rol
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('fotos', 'fotos', false, 5242880, array['image/jpeg', 'image/png'])
 on conflict (id) do nothing;
+
+-- ============================================================
+--  ERGÄNZUNG FÜR SCHRITT 3 (Stimme, Musik, Weihnachtsmann-Clips)
+-- ============================================================
+
+-- Privater Speicher für die gesprochenen Texte (enthalten den Namen des Kindes)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('audio', 'audio', false, 10485760, array['audio/mpeg'])
+on conflict (id) do nothing;
+
+-- Öffentlicher Speicher für deine eigenen Vorlagen: Musik, Weihnachtsmann-Clips, Grafiken.
+-- Hier NIEMALS Fotos oder Daten von Kunden ablegen – alles darin ist öffentlich abrufbar!
+insert into storage.buckets (id, name, public)
+values ('vorlagen', 'vorlagen', true)
+on conflict (id) do nothing;

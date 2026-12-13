@@ -33,7 +33,25 @@ export const farben = {
 };
 
 /**
- * Untertitel im Video anzeigen? In Schritt 2 hilfreich, weil es noch keine Stimme gibt.
- * Später kannst du sie ausschalten (false).
+ * Untertitel im Video anzeigen? (true = ja, false = nein)
+ * Mit Stimme meist nicht nötig. Zum Testen kann es aber praktisch sein.
  */
-export const untertitelAnzeigen = true;
+export const untertitelAnzeigen = false;
+
+/**
+ * Hintergrundmusik.
+ * So trägst du sie ein:
+ *  1. Lizenzfreie Musik besorgen (z. B. https://pixabay.com/music/ → Suche "christmas"), MP3 herunterladen.
+ *  2. In Supabase → Storage → Bucket "vorlagen" → hochladen.
+ *  3. Auf die Datei klicken → "Get URL" → Adresse hier zwischen die Anführungszeichen kopieren.
+ * Solange url leer ist (""), hat das Video keine Musik.
+ */
+export const musik = {
+  url: "",
+  lautstaerke: "12%", // leise unter der Stimme. Lauter: z. B. "20%"
+  ausblendenSekunden: 3, // am Ende sanft ausblenden
+};
+
+/** Pausen rund um jede gesprochene Szene (in Sekunden) */
+export const pauseVorSzene = 0.3;
+export const pauseNachSzene = 0.6;

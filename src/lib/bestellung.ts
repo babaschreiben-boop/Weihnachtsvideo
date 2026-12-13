@@ -103,7 +103,11 @@ export function pruefeAngaben(a: Partial<Angaben>, fotos: Partial<Record<FotoFel
   return fehler;
 }
 
-export type Szene = { id: string; text: string; foto?: FotoFeld };
+/**
+ * text       – so wird es angezeigt (Vorschau, Untertitel), mit normal geschriebenem Namen
+ * sprechText – das spricht die KI-Stimme; hier steht der Name so, wie er ausgesprochen wird
+ */
+export type Szene = { id: string; text: string; sprechText: string; foto?: FotoFeld };
 
 /**
  * Baut den Text des Weihnachtsmanns als Liste von Szenen.
@@ -112,10 +116,10 @@ export type Szene = { id: string; text: string; foto?: FotoFeld };
  */
 export function baueSkript(a: Partial<Angaben>, fotos: Partial<Record<FotoFeld, boolean>>): Szene[] {
   const name = (a.vorname ?? "").trim() || "…";
-  const ersetze = (t: string) => t.replaceAll("{name}", name);
+  const sprechName = (a.aussprache ?? "").trim() || name;
   const szenen: Szene[] = [];
   const add = (id: string, text: string | undefined, foto?: FotoFeld) => {
-    if (text) szenen.push({ id, text: ersetze(text), foto });
+    if (text) szenen.push({ id, text: text.replaceAll("{name}", name), sprechText: text.replaceAll("{name}", sprechName), foto });
   };
 
   add("begruessung", begruessung);

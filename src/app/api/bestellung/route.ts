@@ -4,14 +4,14 @@
  * Sind Supabase und Creatomate eingerichtet: Fotos speichern, Bestellung anlegen, Video starten.
  * Sonst (Testmodus): Beim lokalen Testen wird die Bestellung im Ordner "lokale-bestellungen" gespeichert.
  */
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type Angaben, type FotoFeld, baueSkript, fotoFelder, pruefeAngaben } from "@/lib/bestellung";
 import { supabaseEingerichtet } from "@/lib/supabase";
 import { creatomateEingerichtet } from "@/lib/creatomate";
-import { erstelleVideoauftrag } from "@/lib/videoauftrag";
+import { erstelleVideoauftrag, produziereVideo } from "@/lib/videoauftrag";
 
 const MAX_FOTO_BYTES = 5 * 1024 * 1024;
 
@@ -67,6 +67,8 @@ export async function POST(request: Request) {
   if (supabaseEingerichtet() && creatomateEingerichtet()) {
     try {
       await erstelleVideoauftrag({ id, vorname, email, angaben: sauber, skript, fotos });
+      // Stimme + Video laufen weiter, nachdem die Eltern schon die Statusseite sehen
+      after(() => produziereVideo(id));
       return NextResponse.json({ ok: true, id, statusSeite: `/video/${id}` });
     } catch (e) {
       console.error("❌ Bestellung fehlgeschlagen:", e instanceof Error ? e.message : e);
