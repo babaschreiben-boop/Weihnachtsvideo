@@ -21,8 +21,9 @@ export type Option = { id: string; label: string; text: string };
 
 /* ---------- Feste Texte (immer im Video) ---------- */
 
+/* Das "Ho, ho, ho" kommt als echte Tondatei, siehe src/config/toene.ts */
 export const begruessung =
-  "Ho, ho, ho! Hallo {name}! Hier spricht der Weihnachtsmann, direkt vom Nordpol.";
+  "Hallo {name}! Hier spricht der Weihnachtsmann, direkt vom Nordpol.";
 
 /** {alter} wird durch das Alter in Worten ersetzt, z. B. "fünf Jahre". */
 export const alterSatz =
@@ -32,7 +33,7 @@ export const alterSatz =
 export const bestellerSatz = "Und stell dir vor: Ich habe einen Brief {besteller} bekommen.";
 
 export const abschied =
-  "So, {name}, jetzt muss ich aber zurück in meine Werkstatt, die Wichtel warten schon. Ich wünsche dir und deiner Familie ein wunderschönes Weihnachtsfest. Ho, ho, ho!";
+  "So, {name}, jetzt muss ich aber zurück in meine Werkstatt, die Wichtel warten schon. Ich wünsche dir und deiner Familie ein wunderschönes Weihnachtsfest!";
 
 /* ---------- Alter ---------- */
 

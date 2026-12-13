@@ -6,6 +6,7 @@
  */
 import "server-only";
 import type { Szene } from "@/lib/bestellung";
+import { hoHoHo } from "@/config/toene";
 import { farben, musik, pauseNachSzene, pauseVorSzene, schriftart, untertitelAnzeigen, videoBreite, videoHoehe, weihnachtsmannClips } from "@/config/video";
 
 const API = "https://api.creatomate.com/v1";
@@ -97,12 +98,17 @@ export type SzenenMedien = Szene & {
 export function baueRenderScript(szenen: SzenenMedien[], fotoUrls: Partial<Record<string, string>>, vorname: string) {
   let gesamt = 0;
 
-  const kompositionen = szenen.map((szene) => {
+  const kompositionen = szenen.map((szene, index) => {
     const fotoUrl = szene.foto ? fotoUrls[szene.foto] : undefined;
     const clip = weihnachtsmannClips[szene.id] ?? weihnachtsmannClips.standard;
-    const dauer = szene.audioUrl && szene.audioDauer
-      ? Math.round((pauseVorSzene + szene.audioDauer + pauseNachSzene) * 100) / 100
-      : geschaetzteDauer(szene.text);
+
+    // Echtes "Ho, ho, ho" vor der ersten bzw. nach der letzten Szene
+    const hoVorher = hoHoHo.url && hoHoHo.amAnfang && index === 0 ? hoHoHo.dauer + 0.2 : 0;
+    const hoNachher = hoHoHo.url && hoHoHo.amEnde && index === szenen.length - 1 ? hoHoHo.dauer + 0.4 : 0;
+
+    const sprechDauer = szene.audioUrl && szene.audioDauer ? szene.audioDauer : geschaetzteDauer(szene.text) - pauseVorSzene - pauseNachSzene;
+    const stimmeStart = pauseVorSzene + hoVorher;
+    const dauer = Math.round((stimmeStart + sprechDauer + pauseNachSzene + hoNachher) * 100) / 100;
     gesamt += dauer;
     const elemente: Record<string, unknown>[] = [];
 
@@ -138,7 +144,13 @@ export function baueRenderScript(szenen: SzenenMedien[], fotoUrls: Partial<Recor
 
     // Stimme des Weihnachtsmanns
     if (szene.audioUrl) {
-      elemente.push({ type: "audio", track: 21, source: szene.audioUrl, time: pauseVorSzene, duration: szene.audioDauer, volume: "100%" });
+      elemente.push({ type: "audio", track: 21, source: szene.audioUrl, time: stimmeStart, duration: szene.audioDauer, volume: "100%" });
+    }
+    if (hoVorher) {
+      elemente.push({ type: "audio", track: 22, source: hoHoHo.url, time: pauseVorSzene, duration: hoHoHo.dauer, volume: hoHoHo.lautstaerke });
+    }
+    if (hoNachher) {
+      elemente.push({ type: "audio", track: 22, source: hoHoHo.url, time: stimmeStart + sprechDauer + 0.3, duration: hoHoHo.dauer, volume: hoHoHo.lautstaerke });
     }
 
     return { type: "composition", track: 1, duration: dauer, elements: elemente };
