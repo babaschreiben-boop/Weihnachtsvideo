@@ -109,7 +109,8 @@ export default function BestellFormular() {
         setServerFehler(ergebnis.meldung ?? "Da ist leider etwas schiefgegangen. Bitte versuche es noch einmal.");
         return;
       }
-      router.push(`/danke?name=${encodeURIComponent(angaben.vorname ?? "")}`);
+      // Mit Supabase + Creatomate: zur Statusseite des Videos, sonst (Testmodus) zur Danke-Seite
+      router.push(ergebnis.statusSeite ?? `/danke?name=${encodeURIComponent(angaben.vorname ?? "")}`);
     } catch {
       setServerFehler("Keine Verbindung. Bitte prüfe deine Internetverbindung und versuche es erneut.");
     } finally {

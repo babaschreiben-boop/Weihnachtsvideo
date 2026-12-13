@@ -309,3 +309,14 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .knopf-anhoeren:disabled { opacity: 0.7; cursor: wait; }
 .knopf-anhoeren:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.45); }
 .anhoeren-meldung { flex-basis: 100%; margin: 0; }
+
+/* ---------- Statusseite / fertiges Video ---------- */
+.video-fertig h1 { color: var(--tannengruen); text-align: center; margin: 0 0 16px; font-size: 1.5rem; }
+.video-player { display: block; width: 100%; border-radius: 12px; border: 3px solid var(--gold); background: #000; margin-bottom: 16px; }
+.video-fertig .hinweis { text-align: center; }
+.lade-balken { height: 10px; border-radius: 999px; background: var(--creme); border: 1px solid var(--gold); overflow: hidden; margin: 18px 0 8px; }
+.lade-balken span { display: block; height: 100%; width: 35%; background: linear-gradient(90deg, var(--weinrot), var(--gold)); border-radius: 999px; animation: laden 1.6s ease-in-out infinite; }
+@keyframes laden { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+.wackeln { animation: wackeln 1.8s ease-in-out infinite; display: inline-block; }
+@keyframes wackeln { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .lade-balken span, .wackeln { animation: none; } }

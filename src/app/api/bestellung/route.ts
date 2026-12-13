@@ -1,15 +1,17 @@
 /**
  * Nimmt eine Bestellung entgegen.
  *
- * Schritt 1 (jetzt): Die Angaben werden geprüft. Beim lokalen Testen werden sie
- *                    im Ordner "lokale-bestellungen" gespeichert, damit du sie dir ansehen kannst.
- * Schritt 2 (später): Speichern in Supabase und Start der Videoerstellung.
+ * Sind Supabase und Creatomate eingerichtet: Fotos speichern, Bestellung anlegen, Video starten.
+ * Sonst (Testmodus): Beim lokalen Testen wird die Bestellung im Ordner "lokale-bestellungen" gespeichert.
  */
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type Angaben, type FotoFeld, baueSkript, fotoFelder, pruefeAngaben } from "@/lib/bestellung";
+import { supabaseEingerichtet } from "@/lib/supabase";
+import { creatomateEingerichtet } from "@/lib/creatomate";
+import { erstelleVideoauftrag } from "@/lib/videoauftrag";
 
 const MAX_FOTO_BYTES = 5 * 1024 * 1024;
 
@@ -56,26 +58,32 @@ export async function POST(request: Request) {
   }
 
   const id = randomUUID();
-  const bestellung = {
-    id,
-    erstelltAm: new Date().toISOString(),
-    angaben: { ...angaben, vorname: angaben.vorname!.trim(), email: angaben.email!.trim() },
-    fotos: Object.keys(fotos),
-    skript: baueSkript(angaben, fotoVorhanden),
-  };
+  const vorname = angaben.vorname!.trim();
+  const email = angaben.email!.trim();
+  const sauber = { ...angaben, vorname, email };
+  const skript = baueSkript(sauber, fotoVorhanden);
 
-  // Nur beim lokalen Testen auf deinem Computer speichern (nicht auf Vercel).
+  // ---------- Echter Ablauf: Supabase + Creatomate ----------
+  if (supabaseEingerichtet() && creatomateEingerichtet()) {
+    try {
+      await erstelleVideoauftrag({ id, vorname, email, angaben: sauber, skript, fotos });
+      return NextResponse.json({ ok: true, id, statusSeite: `/video/${id}` });
+    } catch (e) {
+      console.error("❌ Bestellung fehlgeschlagen:", e instanceof Error ? e.message : e);
+      return NextResponse.json({ meldung: "Beim Erstellen des Videos ist ein Fehler aufgetreten. Bitte versuche es später noch einmal." }, { status: 500 });
+    }
+  }
+
+  // ---------- Testmodus: nur lokal speichern ----------
   if (!process.env.VERCEL) {
-    const ordner = path.join(process.cwd(), "lokale-bestellungen", `${bestellung.erstelltAm.slice(0, 19).replace(/:/g, "-")}_${id.slice(0, 8)}`);
+    const erstelltAm = new Date().toISOString();
+    const ordner = path.join(process.cwd(), "lokale-bestellungen", `${erstelltAm.slice(0, 19).replace(/:/g, "-")}_${id.slice(0, 8)}`);
     await mkdir(ordner, { recursive: true });
-    await writeFile(path.join(ordner, "bestellung.json"), JSON.stringify(bestellung, null, 2));
+    await writeFile(path.join(ordner, "bestellung.json"), JSON.stringify({ id, erstelltAm, angaben: sauber, fotos: Object.keys(fotos), skript }, null, 2));
     for (const [feld, bytes] of Object.entries(fotos)) {
       await writeFile(path.join(ordner, `${feld}.jpg`), bytes);
     }
-    console.log(`✅ Testbestellung gespeichert in: ${ordner}`);
-  } else {
-    console.log(`✅ Bestellung ${id} geprüft (noch keine Speicherung, kommt in Schritt 2)`);
+    console.log(`ℹ️  Testmodus (Supabase/Creatomate nicht eingerichtet). Bestellung gespeichert in: ${ordner}`);
   }
-
   return NextResponse.json({ ok: true, id });
 }

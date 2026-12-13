@@ -56,3 +56,44 @@ Später auf Vercel trägst du dieselben zwei Werte unter „Settings → Environ
 
 **Kosten:** Eine Hörprobe hat ca. 70 Zeichen. Mit dem kostenlosen Tarif (ca. 10.000 Zeichen/Monat) sind das
 ca. 140 Hörproben (mit dem Modell Turbo/Flash oft doppelt so viele). Derselbe Name wird nur einmal erzeugt. Pro Besucher sind höchstens 20 Hörproben in 10 Minuten möglich.
+
+## Supabase einrichten (Datenbank + Fotospeicher)
+
+1. Konto anlegen auf https://supabase.com → „Start your project“.
+2. „New project“: Name z. B. `weihnachtsvideo`, ein sicheres Datenbank-Passwort (gut aufheben),
+   **Region: Central EU (Frankfurt)**. Auf „Create new project“ klicken, 1–2 Minuten warten.
+3. **Tabelle und Fotospeicher anlegen:** Links auf **„SQL Editor“** → „New query“ →
+   den kompletten Inhalt der Datei `supabase/einrichtung.sql` hineinkopieren → **„Run“**.
+   Es sollte „Success. No rows returned“ erscheinen.
+4. **Adresse kopieren:** Links unten **„Project Settings“** (Zahnrad) → **„Data API“** → **„Project URL“**
+   (sieht aus wie `https://abcdefgh.supabase.co`). Alternativ oben auf „Connect“ klicken.
+5. **Geheimen Schlüssel kopieren:** „Project Settings“ → **„API Keys“** → bei **„Secret keys“** den Schlüssel
+   anzeigen und kopieren (beginnt mit `sb_secret_…`). Bei älteren Projekten heißt er `service_role`.
+   ⚠️ Niemals den „publishable“/„anon“-Schlüssel nehmen – und den geheimen Schlüssel nie weitergeben.
+6. In `.env.local` eintragen:
+   ```
+   SUPABASE_URL=https://abcdefgh.supabase.co
+   SUPABASE_SECRET_KEY=sb_secret_...
+   ```
+
+## Creatomate einrichten (Videoschnitt)
+
+1. Konto anlegen auf https://creatomate.com (kostenlose Testphase).
+2. **API-Schlüssel kopieren:** Im Dashboard auf **„Project Settings“** bzw. das Zahnrad → Bereich **„API Key“**.
+3. In `.env.local` eintragen:
+   ```
+   CREATOMATE_API_KEY=dein-schlüssel
+   ```
+4. Website neu starten (`Strg + C`, dann `npm run dev`).
+
+## Testvideo erstellen
+
+1. Formular auf http://localhost:3000 ausfüllen und abschicken.
+2. Du landest auf der Seite „Die Wichtel arbeiten…“. Nach 1–2 Minuten erscheint dort das Video.
+3. Im Terminal siehst du: `🎬 Video für … wird erstellt` und danach `✅ Video fertig`.
+   Bei Problemen steht dort eine Zeile mit `❌` und dem Grund.
+4. In Supabase siehst du die Bestellung unter **„Table Editor“ → „bestellungen“** und die Fotos unter **„Storage“ → „fotos“**.
+5. In Creatomate siehst du alle Videos unter **„Renders“** bzw. „Projects“ → „Renders“.
+
+Solange noch keine echten Weihnachtsmann-Clips eingetragen sind, zeigt das Video einen grünen Platzhalter
+mit Untertiteln. Die Clips trägst du später in `src/config/video.ts` ein.
