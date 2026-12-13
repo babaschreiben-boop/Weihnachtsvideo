@@ -161,3 +161,8 @@ export const fotoTexte = {
   besteller: "Und hier ist ein Bild von der Person, die mir den Brief über dich geschrieben hat.",
   zuhause: "Und das hier ist dein Zuhause. Da komme ich an Heiligabend vorbei. Ich kenne den Weg genau!",
 };
+
+/* ---------- Anhören-Knopf neben dem Namen ---------- */
+/* Diesen Satz spricht der Weihnachtsmann, wenn man auf "Anhören" drückt.
+   Kurz halten: Jeder Klick verbraucht ElevenLabs-Guthaben (pro Zeichen). */
+export const namenVorschauText = "Ho, ho, ho! Hallo {name}!";

@@ -13,6 +13,7 @@ import {
   pruefeAngaben,
 } from "@/lib/bestellung";
 import { verkleinereFoto } from "@/lib/foto";
+import NamenAnhoeren from "@/components/NamenAnhoeren";
 
 type FotoState = Partial<Record<FotoFeld, { datei: Blob; vorschau: string }>>;
 
@@ -127,16 +128,20 @@ export default function BestellFormular() {
 
         <div className="feld">
           <label htmlFor="vorname">Vorname des Kindes</label>
-          <input id="vorname" type="text" autoComplete="off" maxLength={30} placeholder="z. B. Emma"
-            value={angaben.vorname} onChange={(e) => setze("vorname", e.target.value)} />
+          <div className="name-reihe">
+            <input id="vorname" type="text" autoComplete="off" maxLength={30} placeholder="z. B. Emma"
+              value={angaben.vorname} onChange={(e) => setze("vorname", e.target.value)} />
+            {/* Spricht die Aussprache, falls ausgefüllt, sonst den Vornamen */}
+            <NamenAnhoeren name={angaben.aussprache?.trim() || angaben.vorname || ""} />
+          </div>
           <F name="vorname" />
         </div>
 
         <div className="feld">
           <label htmlFor="aussprache">Aussprache des Namens <span className="optional">(optional)</span></label>
-          <input id="aussprache" type="text" autoComplete="off" maxLength={50} placeholder="z. B. „Ma-ksi-mi-li-an“ – nur bei ungewöhnlichen Namen"
+          <input id="aussprache" type="text" autoComplete="off" maxLength={50} placeholder="z. B. Ma-ksi-mi-li-an"
             value={angaben.aussprache} onChange={(e) => setze("aussprache", e.target.value)} />
-          <p className="hinweis">Schreib den Namen so, wie er gesprochen wird. Hilft der KI-Stimme bei seltenen Namen.</p>
+          <p className="hinweis">Klingt der Name beim Anhören falsch? Dann schreib ihn hier so, wie er gesprochen wird, und drück noch einmal auf „Anhören“.</p>
           <F name="aussprache" />
         </div>
 

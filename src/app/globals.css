@@ -285,3 +285,27 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
   .schritte { gap: 6px; }
   .schritte strong { font-size: 0.8rem; }
 }
+
+/* ---------- Anhören-Knopf neben dem Namen ---------- */
+.name-reihe { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.name-reihe input { flex: 1 1 160px; min-width: 0; width: auto; }
+.knopf-anhoeren {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 118px;
+  padding: 0 18px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--tannengruen);
+  background: linear-gradient(180deg, var(--gold-hell), var(--gold));
+  border: 1.5px solid #b8952a;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.knopf-anhoeren:hover { filter: brightness(1.05); }
+.knopf-anhoeren:disabled { opacity: 0.7; cursor: wait; }
+.knopf-anhoeren:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.45); }
+.anhoeren-meldung { flex-basis: 100%; margin: 0; }
