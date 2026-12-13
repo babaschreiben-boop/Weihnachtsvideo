@@ -165,4 +165,4 @@ export const fotoTexte = {
 /* ---------- Anhören-Knopf neben dem Namen ---------- */
 /* Diesen Satz spricht der Weihnachtsmann, wenn man auf "Anhören" drückt.
    Kurz halten: Jeder Klick verbraucht ElevenLabs-Guthaben (pro Zeichen). */
-export const namenVorschauText = "Ho, ho, ho! Hallo {name}! Schön, dass ich dich endlich kennenlerne.";
+export const namenVorschauText = "Hallo {name}! Schön, dass ich dich endlich kennenlerne.";
