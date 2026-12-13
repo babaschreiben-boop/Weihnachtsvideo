@@ -62,7 +62,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ testmodus: true, text });
   }
 
-  const schluessel = text.toLowerCase();
+  // Modell mit fester Spracheinstellung. Kann über ELEVENLABS_MODEL geändert werden.
+  const modell = process.env.ELEVENLABS_MODEL || "eleven_turbo_v2_5";
+  const schluessel = `${modell}|${voiceId}|${text.toLowerCase()}`;
   const gemerkt = cache.get(schluessel);
   if (gemerkt) {
     return new Response(gemerkt, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" } });
@@ -85,7 +87,9 @@ export async function POST(request: Request) {
       headers: { "xi-api-key": apiKey, "Content-Type": "application/json", Accept: "audio/mpeg" },
       body: JSON.stringify({
         text,
-        model_id: "eleven_multilingual_v2",
+        model_id: modell,
+        // Sprache fest auf Deutsch stellen, damit Namen nicht englisch ausgesprochen werden
+        language_code: "de",
         voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.3 },
       }),
     },

@@ -54,5 +54,5 @@ Für die echte Stimme:
 **Wichtig:** `.env.local` wird nie zu GitHub hochgeladen. Den Schlüssel bitte niemandem schicken, auch nicht im Chat.
 Später auf Vercel trägst du dieselben zwei Werte unter „Settings → Environment Variables“ ein.
 
-**Kosten:** Eine Hörprobe hat ca. 30 Zeichen. Mit dem kostenlosen Tarif (ca. 10.000 Zeichen/Monat) sind das
-ca. 300 Hörproben. Derselbe Name wird nur einmal erzeugt. Pro Besucher sind höchstens 20 Hörproben in 10 Minuten möglich.
+**Kosten:** Eine Hörprobe hat ca. 70 Zeichen. Mit dem kostenlosen Tarif (ca. 10.000 Zeichen/Monat) sind das
+ca. 140 Hörproben (mit dem Modell Turbo/Flash oft doppelt so viele). Derselbe Name wird nur einmal erzeugt. Pro Besucher sind höchstens 20 Hörproben in 10 Minuten möglich.
