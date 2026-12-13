@@ -13,9 +13,21 @@ export function supabaseEingerichtet() {
   return !!(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
 }
 
+/**
+ * Macht aus z. B. "https://abc.supabase.co/rest/v1/" die reine Adresse "https://abc.supabase.co".
+ * Supabase zeigt an manchen Stellen die längere Adresse an – die würde sonst Fehler verursachen.
+ */
+function saubereAdresse(roh: string): string {
+  try {
+    return new URL(roh.trim()).origin;
+  } catch {
+    throw new Error(`SUPABASE_URL ist keine gültige Adresse. Sie muss so aussehen: https://abcdefgh.supabase.co`);
+  }
+}
+
 export function supabase(): SupabaseClient {
   if (!supabaseEingerichtet()) throw new Error("Supabase ist nicht eingerichtet (SUPABASE_URL / SUPABASE_SECRET_KEY fehlen).");
-  client ??= createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
+  client ??= createClient(saubereAdresse(process.env.SUPABASE_URL!), process.env.SUPABASE_SECRET_KEY!.trim(), {
     auth: { persistSession: false, autoRefreshToken: false },
   });
   return client;
