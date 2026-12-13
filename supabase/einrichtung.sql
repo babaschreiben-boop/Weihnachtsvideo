@@ -25,6 +25,9 @@ create index if not exists bestellungen_loeschen_am on public.bestellungen (loes
 
 -- Zugriff nur über den geheimen Server-Schlüssel (keine öffentlichen Zugriffe)
 alter table public.bestellungen enable row level security;
+revoke all on table public.bestellungen from anon, authenticated;
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.bestellungen to service_role;
 
 -- Privater Speicher für die Fotos (max. 5 MB pro Foto, nur JPG/PNG)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
