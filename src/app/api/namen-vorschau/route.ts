@@ -27,6 +27,22 @@ function zuVieleAnfragen(ip: string) {
   return liste.length > LIMIT;
 }
 
+/** Übersetzt ElevenLabs-Fehler in verständliche Hinweise fürs Terminal */
+function erklaereFehler(status: number, details: string): string {
+  const d = details.toLowerCase();
+  if (d.includes("voice_not_found") || status === 404)
+    return "Die Voice-ID wurde nicht gefunden. Prüfe ELEVENLABS_VOICE_ID und ob die Stimme unter \"My Voices\" gespeichert ist.";
+  if (d.includes("paid_plan_required") || d.includes("library voices") || status === 402)
+    return "Diese Stimme aus der Voice Library ist im kostenlosen Tarif per API nicht nutzbar. Wähle eine Standardstimme oder buche den Starter-Tarif.";
+  if (d.includes("quota") || d.includes("credits"))
+    return "Das Guthaben ist aufgebraucht (oder die Credit-Grenze des Schlüssels ist erreicht).";
+  if (d.includes("missing_permissions") || d.includes("permission"))
+    return "Dem API-Schlüssel fehlt das Recht \"Text to Speech\". Bei ElevenLabs unter API Keys bearbeiten.";
+  if (status === 401) return "Der API-Schlüssel ist ungültig. Prüfe ELEVENLABS_API_KEY (keine Leerzeichen, keine Anführungszeichen).";
+  if (status === 429) return "Zu viele Anfragen auf einmal. Kurz warten und erneut versuchen.";
+  return "Unbekannter Fehler, siehe Originalmeldung.";
+}
+
 export async function POST(request: Request) {
   const { name } = await request.json().catch(() => ({ name: "" }));
   const sauber = String(name ?? "").trim().replace(/\s+/g, " ");
@@ -39,6 +55,10 @@ export async function POST(request: Request) {
   const apiKey = process.env.ELEVENLABS_API_KEY;
   const voiceId = process.env.ELEVENLABS_VOICE_ID;
   if (!apiKey || !voiceId) {
+    console.warn(
+      `ℹ️  Testmodus (Computerstimme): ${!apiKey ? "ELEVENLABS_API_KEY" : "ELEVENLABS_VOICE_ID"} fehlt. ` +
+        "Prüfe, ob die Datei genau .env.local heißt, im Projektordner liegt und die Website danach neu gestartet wurde.",
+    );
     return NextResponse.json({ testmodus: true, text });
   }
 
@@ -76,8 +96,9 @@ export async function POST(request: Request) {
   }
 
   if (!antwort.ok) {
-    // 401 = API-Schlüssel falsch, 404 = Voice-ID falsch, 429/402 = Guthaben aufgebraucht
-    console.error("ElevenLabs-Fehler:", antwort.status, await antwort.text().catch(() => ""));
+    const details = await antwort.text().catch(() => "");
+    console.error(`❌ ElevenLabs-Fehler ${antwort.status}: ${erklaereFehler(antwort.status, details)}`);
+    console.error(`   Originalmeldung: ${details.slice(0, 300)}`);
     return fehlerAntwort();
   }
 
