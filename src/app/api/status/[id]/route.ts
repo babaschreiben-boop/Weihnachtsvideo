@@ -1,6 +1,6 @@
 /** Liefert den Stand einer Bestellung (für die Statusseite, fragt alle paar Sekunden). */
 import { NextResponse } from "next/server";
-import { supabaseEingerichtet } from "@/lib/supabase";
+import { VIDEO_BUCKET, supabase, supabaseEingerichtet } from "@/lib/supabase";
 import { holeBestellungMitStatus } from "@/lib/videoauftrag";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -13,8 +13,20 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const b = await holeBestellungMitStatus(id);
   if (!b) return NextResponse.json({ status: "unbekannt" }, { status: 404 });
 
+  // Zeitlich begrenzte Links zum Anschauen und Herunterladen (6 Stunden gültig)
+  let videoUrl: string | null = null;
+  let downloadUrl: string | null = null;
+  if (b.status === "fertig" && b.video_pfad) {
+    const speicher = supabase().storage.from(VIDEO_BUCKET);
+    const dateiname = `Weihnachtsmann-Video-${b.vorname.replace(/[^\p{L}\-]/gu, "")}.mp4`;
+    videoUrl = (await speicher.createSignedUrl(b.video_pfad, 6 * 3600)).data?.signedUrl ?? null;
+    downloadUrl = (await speicher.createSignedUrl(b.video_pfad, 6 * 3600, { download: dateiname })).data?.signedUrl ?? null;
+  } else if (b.status === "fertig" && b.video_url) {
+    videoUrl = downloadUrl = b.video_url; // ältere Testbestellungen aus Schritt 2/3
+  }
+
   return NextResponse.json(
-    { status: b.status, vorname: b.vorname, videoUrl: b.status === "fertig" ? b.video_url : null, loeschenAm: b.loeschen_am },
+    { status: b.status, vorname: b.vorname, videoUrl, downloadUrl, loeschenAm: b.loeschen_am },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

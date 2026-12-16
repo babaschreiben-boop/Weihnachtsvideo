@@ -3,7 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-type Stand = { status: "neu" | "in_arbeit" | "fertig" | "fehler" | "unbekannt"; vorname?: string; videoUrl?: string | null; loeschenAm?: string };
+type Stand = {
+  status: "neu" | "in_arbeit" | "kopiere" | "fertig" | "fehler" | "unbekannt";
+  vorname?: string;
+  videoUrl?: string | null;
+  downloadUrl?: string | null;
+  loeschenAm?: string;
+};
 
 export default function VideoStatus({ id }: { id: string }) {
   const [stand, setStand] = useState<Stand | null>(null);
@@ -17,7 +23,7 @@ export default function VideoStatus({ id }: { id: string }) {
         const daten: Stand = await antwort.json();
         if (!aktiv) return;
         setStand(daten);
-        if (daten.status === "neu" || daten.status === "in_arbeit") timer = setTimeout(frage, 5000);
+        if (daten.status === "neu" || daten.status === "in_arbeit" || daten.status === "kopiere") timer = setTimeout(frage, 5000);
       } catch {
         if (aktiv) timer = setTimeout(frage, 8000);
       }
@@ -55,7 +61,7 @@ export default function VideoStatus({ id }: { id: string }) {
       <section className="karte video-fertig">
         <h1>🎄 Das Video für {stand.vorname} ist fertig!</h1>
         <video src={stand.videoUrl} controls playsInline preload="metadata" className="video-player" />
-        <a href={stand.videoUrl} download={`Weihnachtsmann-Video-${stand.vorname}.mp4`} className="knopf-haupt">⬇️ Video herunterladen</a>
+        <a href={stand.downloadUrl ?? stand.videoUrl} download className="knopf-haupt">⬇️ Video herunterladen</a>
         {datum && <p className="hinweis">Bitte lade das Video bis zum {datum} herunter. Danach wird es aus Datenschutzgründen automatisch gelöscht.</p>}
       </section>
     );
@@ -68,7 +74,9 @@ export default function VideoStatus({ id }: { id: string }) {
       <p>
         {stand.status === "neu"
           ? `Der Weihnachtsmann spricht gerade seine Botschaft für ${stand.vorname} ein…`
-          : `Die Wichtel schneiden gerade das Video für ${stand.vorname} zusammen…`}
+          : stand.status === "kopiere"
+            ? `Fast geschafft! Die Wichtel packen das Video für ${stand.vorname} ein…`
+            : `Die Wichtel schneiden gerade das Video für ${stand.vorname} zusammen…`}
       </p>
       <p className="hinweis">Das dauert meist ein bis drei Minuten.</p>
       <div className="lade-balken" aria-hidden><span /></div>

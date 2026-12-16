@@ -48,3 +48,17 @@ on conflict (id) do nothing;
 insert into storage.buckets (id, name, public)
 values ('vorlagen', 'vorlagen', true)
 on conflict (id) do nothing;
+
+-- ============================================================
+--  ERGÄNZUNG FÜR SCHRITT 4 (Video speichern, E-Mail)
+-- ============================================================
+
+alter table public.bestellungen add column if not exists video_pfad text;
+alter table public.bestellungen add column if not exists email_gesendet_am timestamptz;
+
+-- Privater Speicher für die fertigen Videos (max. 50 MB pro Video)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('videos', 'videos', false, 52428800, array['video/mp4'])
+on conflict (id) do nothing;
+
+notify pgrst, 'reload schema';

@@ -6,6 +6,8 @@ import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 export const FOTO_BUCKET = "fotos";
+export const AUDIO_BUCKET = "audio";
+export const VIDEO_BUCKET = "videos";
 
 let client: SupabaseClient | null = null;
 
@@ -36,7 +38,7 @@ export function supabase(): SupabaseClient {
 export type BestellungZeile = {
   id: string;
   erstellt_am: string;
-  status: "neu" | "in_arbeit" | "fertig" | "fehler";
+  status: "neu" | "in_arbeit" | "kopiere" | "fertig" | "fehler";
   vorname: string;
   email: string;
   angaben: Record<string, unknown>;
@@ -44,6 +46,8 @@ export type BestellungZeile = {
   fotos: string[];
   render_id: string | null;
   video_url: string | null;
+  video_pfad: string | null;
+  email_gesendet_am: string | null;
   fehler: string | null;
   loeschen_am: string;
 };

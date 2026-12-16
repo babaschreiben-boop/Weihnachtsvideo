@@ -127,3 +127,42 @@ Untertitel an/aus.
 **ElevenLabs-Verbrauch:** Ein ganzes Video hat ca. 800–1.200 Zeichen.
 Kostenloser Tarif ≈ 10 Videos/Monat, Starter ≈ 30 Videos, Creator ≈ 100 Videos.
 Wie viel ein Video verbraucht hat, steht nach jeder Bestellung im Terminal (🎙️).
+
+## Schritt 4: E-Mail und automatisches Löschen
+
+**1. In Supabase ausführen** (SQL Editor → New query → Run):
+```sql
+alter table public.bestellungen add column if not exists video_pfad text;
+alter table public.bestellungen add column if not exists email_gesendet_am timestamptz;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('videos', 'videos', false, 52428800, array['video/mp4'])
+on conflict (id) do nothing;
+
+notify pgrst, 'reload schema';
+```
+
+**2. Resend-Konto anlegen** (E-Mail-Versand):
+1. https://resend.com → „Sign up“ (am besten mit der E-Mail-Adresse, an die du Testmails bekommen willst).
+2. Links **„API Keys“** → **„Create API Key“** → Name `Weihnachtsvideo`, Permission **„Sending access“** → „Add“.
+3. Schlüssel kopieren (beginnt mit `re_`) und in `.env.local` eintragen:
+   ```
+   RESEND_API_KEY=re_...
+   ```
+
+⚠️ **Wichtig zum Testen:** Solange du keine eigene Domain bei Resend bestätigt hast, verschickt Resend
+E-Mails **nur an deine eigene Resend-Adresse**. Gib beim Testen im Formular also genau diese Adresse ein.
+Für echte Kunden brauchst du später eine eigene Domain (z. B. weihnachtsmann-video.de) – das richten wir beim
+Veröffentlichen ein.
+
+**3. Testen:** Bestellung abschicken → im Terminal erscheinen nacheinander 🎙️, 🎬, ✅ und 📧.
+Die E-Mail kommt an, der Link darin öffnet die Videoseite. (Spam-Ordner prüfen!)
+
+**4. Löschen testen:**
+1. Supabase → **Table Editor** → **bestellungen** → bei einer Testbestellung in der Spalte `loeschen_am`
+   ein Datum in der Vergangenheit eintragen (z. B. gestern) → speichern.
+2. Im Browser öffnen: http://localhost:3000/api/wartung
+3. Es erscheint z. B. `{"ok":true,"geloescht":1,...}`. Die Bestellung ist aus der Tabelle verschwunden,
+   und unter **Storage** sind Fotos und Video dieser Bestellung gelöscht.
+
+Online (auf Vercel) läuft diese Wartung später **jeden Nacht automatisch** um ca. 3:17 Uhr (siehe `vercel.json`).

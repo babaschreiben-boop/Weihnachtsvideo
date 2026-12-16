@@ -9,7 +9,8 @@ import "server-only";
 import type { FotoFeld, Szene } from "@/lib/bestellung";
 import { baueRenderScript, holeRender, starteRender, type RenderStatus, type SzenenMedien } from "@/lib/creatomate";
 import { elevenlabsEingerichtet, sprich } from "@/lib/elevenlabs";
-import { FOTO_BUCKET, supabase, type BestellungZeile } from "@/lib/supabase";
+import { AUDIO_BUCKET, FOTO_BUCKET, VIDEO_BUCKET, supabase, type BestellungZeile } from "@/lib/supabase";
+import { emailEingerichtet, sendeVideoEmail } from "@/lib/email";
 
 type NeueBestellung = {
   id: string;
@@ -29,7 +30,6 @@ function webhookAdresse() {
   return `${basis}/api/creatomate-webhook?token=${encodeURIComponent(token)}`;
 }
 
-const AUDIO_BUCKET = "audio";
 const LINK_GUELTIG_SEKUNDEN = 2 * 60 * 60; // 2 Stunden – genug Zeit für Creatomate
 
 /**
@@ -117,35 +117,148 @@ export async function produziereVideo(id: string) {
   }
 }
 
-/** Speichert das Ergebnis von Creatomate (aus Webhook oder Statusabfrage). */
-export async function verarbeiteRenderStatus(bestellungId: string, render: RenderStatus) {
+/** Adresse der Website für Links in E-Mails (lokal: http://localhost:3000) */
+export function seitenAdresse() {
+  return (process.env.SEITEN_URL || "http://localhost:3000").replace(/\/$/, "");
+}
+
+/** Löscht alle Dateien in einem Ordner eines Speichers */
+async function loescheOrdner(bucket: string, ordner: string) {
   const db = supabase();
+  const { data } = await db.storage.from(bucket).list(ordner, { limit: 100 });
+  if (data?.length) await db.storage.from(bucket).remove(data.map((d) => `${ordner}/${d.name}`));
+}
+
+/** Schickt die E-Mail, falls noch nicht geschehen. Fehler werden nur gemeldet (die Wartung versucht es später erneut). */
+async function sendeEmailFallsNoetig(b: BestellungZeile) {
+  if (b.email_gesendet_am) return;
+  if (!emailEingerichtet()) {
+    console.warn("ℹ️  E-Mail nicht verschickt: RESEND_API_KEY fehlt.");
+    return;
+  }
+  try {
+    await sendeVideoEmail(b.email, b.vorname, `${seitenAdresse()}/video/${b.id}`, b.loeschen_am);
+    await supabase().from("bestellungen").update({ email_gesendet_am: new Date().toISOString() }).eq("id", b.id);
+    console.log(`📧 E-Mail an ${b.email} verschickt`);
+  } catch (e) {
+    console.error(`❌ ${e instanceof Error ? e.message : e}`);
+  }
+}
+
+/**
+ * Video fertig: in den eigenen Speicher (Supabase) übernehmen, Sprachaufnahmen löschen, E-Mail schicken.
+ * Wird von Webhook, Statusseite und Wartung aufgerufen – die "kopiere"-Sperre sorgt dafür,
+ * dass das nur einmal passiert, auch wenn mehrere gleichzeitig fragen.
+ */
+async function schliesseAb(bestellungId: string, videoUrl: string) {
+  const db = supabase();
+  const { data: gesperrt } = await db
+    .from("bestellungen").update({ status: "kopiere" })
+    .eq("id", bestellungId).eq("status", "in_arbeit").select("*");
+  const b = gesperrt?.[0] as BestellungZeile | undefined;
+  if (!b) return; // erledigt gerade jemand anderes oder ist schon fertig
+
+  try {
+    const antwort = await fetch(videoUrl);
+    if (!antwort.ok) throw new Error(`Video konnte nicht von Creatomate geladen werden (${antwort.status})`);
+    const video = await antwort.arrayBuffer();
+    const pfad = `${bestellungId}.mp4`;
+    const { error } = await db.storage.from(VIDEO_BUCKET).upload(pfad, video, { contentType: "video/mp4", upsert: true });
+    if (error) throw new Error(`Video-Upload fehlgeschlagen: ${error.message}`);
+
+    await db.from("bestellungen").update({ status: "fertig", video_pfad: pfad, video_url: null }).eq("id", bestellungId);
+    console.log(`✅ Video für ${b.vorname} fertig und gespeichert (${(video.byteLength / 1024 / 1024).toFixed(1)} MB)`);
+
+    // Sprachaufnahmen werden nicht mehr gebraucht (Datensparsamkeit)
+    await loescheOrdner(AUDIO_BUCKET, bestellungId).catch(() => {});
+
+    await sendeEmailFallsNoetig(b);
+  } catch (e) {
+    // Zurück auf "in_arbeit" – beim nächsten Nachfragen wird es erneut versucht
+    await db.from("bestellungen").update({ status: "in_arbeit" }).eq("id", bestellungId);
+    console.error(`❌ Abschluss fehlgeschlagen, wird erneut versucht: ${e instanceof Error ? e.message : e}`);
+  }
+}
+
+/** Verarbeitet das Ergebnis von Creatomate (aus Webhook, Statusabfrage oder Wartung). */
+export async function verarbeiteRenderStatus(bestellungId: string, render: RenderStatus) {
   if (render.status === "succeeded" && render.url) {
-    await db.from("bestellungen").update({ status: "fertig", video_url: render.url }).eq("id", bestellungId).neq("status", "fertig");
-    console.log(`✅ Video fertig: ${render.url}`);
-    // Schritt 4: Hier wird später die E-Mail an die Eltern verschickt.
+    await schliesseAb(bestellungId, render.url);
   } else if (render.status === "failed") {
-    await db.from("bestellungen").update({ status: "fehler", fehler: render.error_message ?? "Unbekannter Fehler" }).eq("id", bestellungId);
+    await supabase().from("bestellungen").update({ status: "fehler", fehler: render.error_message ?? "Unbekannter Fehler" }).eq("id", bestellungId);
     console.error(`❌ Creatomate konnte das Video nicht erstellen: ${render.error_message}`);
+  }
+}
+
+/** Fragt bei Creatomate nach, falls das Video noch in Arbeit ist. */
+async function pruefeRender(b: BestellungZeile) {
+  if (b.status !== "in_arbeit" || !b.render_id) return;
+  try {
+    const render = await holeRender(b.render_id);
+    if (render.status === "succeeded" || render.status === "failed") await verarbeiteRenderStatus(b.id, render);
+  } catch (e) {
+    console.error("Statusabfrage bei Creatomate fehlgeschlagen:", e);
   }
 }
 
 /** Liest eine Bestellung. Ist das Video noch in Arbeit, wird bei Creatomate nachgefragt. */
 export async function holeBestellungMitStatus(id: string): Promise<BestellungZeile | null> {
   const db = supabase();
-  const { data } = await db.from("bestellungen").select("*").eq("id", id).maybeSingle<BestellungZeile>();
-  if (!data) return null;
+  const lies = async () => (await db.from("bestellungen").select("*").eq("id", id).maybeSingle<BestellungZeile>()).data;
+  const b = await lies();
+  if (!b) return null;
+  if (b.status === "in_arbeit") {
+    await pruefeRender(b);
+    return lies();
+  }
+  return b;
+}
 
-  if (data.status === "in_arbeit" && data.render_id) {
+/** Löscht eine Bestellung vollständig: Fotos, Sprachaufnahmen, Video und Datenbankeintrag. */
+export async function loescheBestellung(id: string) {
+  const db = supabase();
+  await loescheOrdner(FOTO_BUCKET, id);
+  await loescheOrdner(AUDIO_BUCKET, id);
+  await db.storage.from(VIDEO_BUCKET).remove([`${id}.mp4`]);
+  const { error } = await db.from("bestellungen").delete().eq("id", id);
+  if (error) throw new Error(`Löschen von ${id} fehlgeschlagen: ${error.message}`);
+}
+
+/**
+ * Tägliche Wartung:
+ *  1. Abgelaufene Bestellungen (älter als 30 Tage) vollständig löschen
+ *  2. Hängengebliebene Videos bei Creatomate nachfragen
+ *  3. Nicht verschickte E-Mails erneut versuchen
+ */
+export async function wartung() {
+  const db = supabase();
+  const bericht = { geloescht: 0, nachgefragt: 0, emailsNachgeholt: 0, fehler: [] as string[] };
+
+  const { data: abgelaufen } = await db.from("bestellungen").select("id").lt("loeschen_am", new Date().toISOString()).limit(200);
+  for (const { id } of abgelaufen ?? []) {
     try {
-      const render = await holeRender(data.render_id);
-      if (render.status === "succeeded" || render.status === "failed") {
-        await verarbeiteRenderStatus(id, render);
-        return (await db.from("bestellungen").select("*").eq("id", id).maybeSingle<BestellungZeile>()).data;
-      }
+      await loescheBestellung(id);
+      bericht.geloescht++;
     } catch (e) {
-      console.error("Statusabfrage bei Creatomate fehlgeschlagen:", e);
+      bericht.fehler.push(String(e));
     }
   }
-  return data;
+
+  // Falls ein Abschluss mittendrin abgebrochen wurde (z. B. Server-Neustart): erneut freigeben
+  await db.from("bestellungen").update({ status: "in_arbeit" }).eq("status", "kopiere");
+
+  const { data: offen } = await db.from("bestellungen").select("*").eq("status", "in_arbeit").limit(50);
+  for (const b of (offen ?? []) as BestellungZeile[]) {
+    await pruefeRender(b);
+    bericht.nachgefragt++;
+  }
+
+  const { data: ohneEmail } = await db.from("bestellungen").select("*").eq("status", "fertig").is("email_gesendet_am", null).limit(50);
+  for (const b of (ohneEmail ?? []) as BestellungZeile[]) {
+    await sendeEmailFallsNoetig(b);
+    bericht.emailsNachgeholt++;
+  }
+
+  console.log(`🧹 Wartung: ${bericht.geloescht} gelöscht, ${bericht.nachgefragt} nachgefragt, ${bericht.emailsNachgeholt} E-Mails geprüft`);
+  return bericht;
 }

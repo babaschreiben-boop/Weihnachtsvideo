@@ -44,8 +44,9 @@ export default function Datenschutz() {
       <h2>4. Speicherdauer – automatische Löschung nach 30 Tagen</h2>
       <p>
         Fotos, Angaben zum Kind und das fertige Video werden <strong>30 Tage nach der Bestellung automatisch
-        gelöscht</strong>. Bitte lade das Video innerhalb dieser Zeit herunter. Rechnungsdaten bewahren wir
-        nur so lange auf, wie es gesetzlich vorgeschrieben ist.
+        gelöscht</strong>. Die gesprochenen Sprachaufnahmen löschen wir bereits, sobald das Video fertig ist.
+        Bitte lade das Video innerhalb der 30 Tage herunter. Rechnungsdaten bewahren wir nur so lange auf, wie es
+        gesetzlich vorgeschrieben ist.
       </p>
 
       <h2>5. Dienstleister (Auftragsverarbeiter)</h2>
