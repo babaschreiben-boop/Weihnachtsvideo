@@ -165,4 +165,4 @@ Die E-Mail kommt an, der Link darin öffnet die Videoseite. (Spam-Ordner prüfen
 3. Es erscheint z. B. `{"ok":true,"geloescht":1,...}`. Die Bestellung ist aus der Tabelle verschwunden,
    und unter **Storage** sind Fotos und Video dieser Bestellung gelöscht.
 
-Online (auf Vercel) läuft diese Wartung später **jeden Nacht automatisch** um ca. 3:17 Uhr (siehe `vercel.json`).
+Online (auf Vercel) läuft diese Wartung später **jede Nacht automatisch** um ca. 3:17 Uhr (siehe `vercel.json`).
