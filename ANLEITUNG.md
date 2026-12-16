@@ -166,3 +166,46 @@ Die E-Mail kommt an, der Link darin öffnet die Videoseite. (Spam-Ordner prüfen
    und unter **Storage** sind Fotos und Video dieser Bestellung gelöscht.
 
 Online (auf Vercel) läuft diese Wartung später **jede Nacht automatisch** um ca. 3:17 Uhr (siehe `vercel.json`).
+
+## Online stellen (Vercel)
+
+### A. Hauptzweig auf GitHub einstellen (einmalig)
+1. https://github.com/babaschreiben-boop/Weihnachtsvideo → oben **„Settings“** → links **„General“**
+   (ganz oben) → Abschnitt **„Default branch“** → auf die Pfeile ⇄ klicken → **main** wählen → **„Update“** → bestätigen.
+
+> **Regel ab jetzt:** Was auf `main` liegt, ist online. Claude arbeitet auf `claude/eager-noether-5nlv3u`
+> und überträgt Änderungen nur nach deinem Okay auf `main`.
+
+### B. Vercel-Konto und Projekt
+1. https://vercel.com/signup → **„Continue with GitHub“** → Tarif **Hobby** (zum Testen kostenlos).
+2. **„Add New…“ → „Project“** → bei „Import Git Repository“ **Weihnachtsvideo** → **„Import“**.
+   (Erscheint es nicht: „Adjust GitHub App Permissions“ → Zugriff auf das Repository erlauben.)
+3. „Framework Preset“ sollte automatisch **Next.js** sein. Nichts weiter ändern.
+4. **„Environment Variables“** aufklappen. Tipp: Den **kompletten Inhalt deiner `.env.local`** kopieren und
+   in das erste Feld („Key“) einfügen – Vercel verteilt die Zeilen automatisch.
+5. **„Deploy“** klicken und 1–2 Minuten warten. 🎉
+6. Oben steht jetzt deine Adresse, z. B. `https://weihnachtsvideo-abc.vercel.app`.
+
+### C. Drei zusätzliche Einstellungen
+1. **Zwei Zufallswörter erzeugen:** Im Terminal (nicht während `npm run dev` läuft, oder ein zweites Fenster öffnen):
+   ```
+   openssl rand -hex 32
+   ```
+   zweimal ausführen → ergibt zwei lange Zeichenketten. (Windows ohne openssl: ein Passwort-Generator mit
+   40+ Zeichen, nur Buchstaben und Zahlen, geht genauso.)
+2. Vercel → dein Projekt → **„Settings“ → „Environment Variables“** → diese drei hinzufügen:
+   ```
+   SEITEN_URL=https://weihnachtsvideo-abc.vercel.app      (deine Adresse aus B.6, ohne / am Ende)
+   CREATOMATE_WEBHOOK_TOKEN=erstes-zufallswort
+   CRON_SECRET=zweites-zufallswort
+   ```
+3. **„Deployments“** → beim obersten Eintrag auf **„⋯“ → „Redeploy“** → bestätigen.
+   (Einstellungen wirken erst nach einem neuen Deployment.)
+
+### D. Online testen
+1. Deine Vercel-Adresse auf dem Handy öffnen und eine Bestellung abschicken (mit deiner Resend-E-Mail-Adresse).
+2. Diesmal kannst du die Seite **schließen** – das Video wird trotzdem fertig und die E-Mail kommt.
+3. Bei Problemen: Vercel → Projekt → **„Logs“**. Dort stehen dieselben Meldungen (🎙️ 🎬 ✅ 📧 ❌) wie im Terminal.
+
+**Hinweis:** Änderungen an `.env.local` wirken nur auf deinem Computer. Online müssen sie unter
+Settings → Environment Variables geändert werden (danach „Redeploy“).
