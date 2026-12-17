@@ -1,6 +1,18 @@
 import BestellFormular from "@/components/BestellFormular";
+import { euro, preisCent, streichpreisCent } from "@/config/preise";
+import { stripeEingerichtet } from "@/lib/stripe";
+import { supabaseEingerichtet } from "@/lib/supabase";
+import { ermittlePreis } from "@/lib/videoauftrag";
 
-export default function Startseite() {
+export default async function Startseite({ searchParams }: { searchParams: Promise<{ geschwister?: string }> }) {
+  const { geschwister } = await searchParams;
+
+  // Ohne Stripe (lokaler Test) ist das Video kostenlos und es wird kein Preis angezeigt
+  let preis: { preisCent: number | null; geschwisterVon: string | null } = { preisCent: null, geschwisterVon: null };
+  if (stripeEingerichtet()) {
+    preis = geschwister && supabaseEingerichtet() ? await ermittlePreis(geschwister) : { preisCent, geschwisterVon: null };
+  }
+
   return (
     <>
       <header className="kopf">
@@ -18,7 +30,15 @@ export default function Startseite() {
         <div><span>💌</span><strong>Link per E-Mail</strong><small>anschauen &amp; herunterladen</small></div>
       </section>
 
-      <BestellFormular />
+      {preis.preisCent !== null && (
+        <p className="kopf-preis">
+          {streichpreisCent && streichpreisCent > preis.preisCent && <s>{euro(streichpreisCent)}</s>}{" "}
+          <strong>nur {euro(preis.preisCent)}</strong>
+          {preis.geschwisterVon && <span className="preis-geschwister"> 🎁 Geschwisterpreis</span>}
+        </p>
+      )}
+
+      <BestellFormular preisCent={preis.preisCent} geschwisterVon={preis.geschwisterVon} />
 
       <p className="datenschutz-kurz">
         🔒 Deine Fotos werden nur für dieses Video verwendet und nach 30 Tagen automatisch gelöscht.

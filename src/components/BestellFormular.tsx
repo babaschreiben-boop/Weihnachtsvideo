@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { alterOptionen, bestellerOptionen, familienfotoOptionen } from "@/config/optionen";
@@ -14,6 +14,7 @@ import {
 } from "@/lib/bestellung";
 import { verkleinereFoto } from "@/lib/foto";
 import NamenAnhoeren from "@/components/NamenAnhoeren";
+import { euro, steuerHinweis, streichpreisCent } from "@/config/preise";
 
 type FotoState = Partial<Record<FotoFeld, { datei: Blob; vorschau: string }>>;
 
@@ -32,9 +33,17 @@ const leer: Partial<Angaben> = {
   einwilligungFoto: false,
   einwilligungAndere: false,
   datenschutzGelesen: false,
+  einwilligungWiderruf: false,
 };
 
-export default function BestellFormular() {
+type Props = {
+  /** Preis in Cent; null = Testmodus ohne Bezahlung */
+  preisCent: number | null;
+  /** Id der ersten Bestellung, falls über den Geschwister-Link bestellt wird */
+  geschwisterVon: string | null;
+};
+
+export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
   const router = useRouter();
   const [angaben, setAngaben] = useState<Partial<Angaben>>(leer);
   const [fotos, setFotos] = useState<FotoState>({});
@@ -42,6 +51,13 @@ export default function BestellFormular() {
   const [ladeFoto, setLadeFoto] = useState<FotoFeld | null>(null);
   const [sendet, setSendet] = useState(false);
   const [serverFehler, setServerFehler] = useState("");
+
+  // Kommt jemand mit "Zurück" von der Bezahlseite, Knopf wieder freigeben
+  useEffect(() => {
+    const zurueck = (e: PageTransitionEvent) => { if (e.persisted) setSendet(false); };
+    window.addEventListener("pageshow", zurueck);
+    return () => window.removeEventListener("pageshow", zurueck);
+  }, []);
 
   const fotoVorhanden = useMemo(
     () => Object.fromEntries(Object.entries(fotos).map(([k, v]) => [k, !!v])) as Partial<Record<FotoFeld, boolean>>,
@@ -99,6 +115,7 @@ export default function BestellFormular() {
     try {
       const daten = new FormData();
       daten.append("angaben", JSON.stringify(angaben));
+      if (geschwisterVon) daten.append("geschwisterVon", geschwisterVon);
       for (const [feld, foto] of Object.entries(fotos)) {
         if (foto) daten.append(`foto_${feld}`, foto.datei, `${feld}.jpg`);
       }
@@ -107,13 +124,18 @@ export default function BestellFormular() {
       if (!antwort.ok) {
         if (ergebnis.fehler) setFehler(ergebnis.fehler);
         setServerFehler(ergebnis.meldung ?? "Da ist leider etwas schiefgegangen. Bitte versuche es noch einmal.");
+        setSendet(false);
         return;
       }
-      // Mit Supabase + Creatomate: zur Statusseite des Videos, sonst (Testmodus) zur Danke-Seite
+      // Mit Stripe: weiter zur Bezahlseite (die Seite bleibt bis dahin im Zustand "wird gesendet")
+      if (ergebnis.zahlungsUrl) {
+        window.location.href = ergebnis.zahlungsUrl;
+        return;
+      }
+      // Ohne Stripe: zur Statusseite des Videos, sonst (Testmodus) zur Danke-Seite
       router.push(ergebnis.statusSeite ?? `/danke?name=${encodeURIComponent(angaben.vorname ?? "")}`);
     } catch {
       setServerFehler("Keine Verbindung. Bitte prüfe deine Internetverbindung und versuche es erneut.");
-    } finally {
       setSendet(false);
     }
   }
@@ -122,7 +144,7 @@ export default function BestellFormular() {
     fehler[name] ? <p className="feld-fehler" role="alert">{fehler[name]}</p> : null;
 
   return (
-    <form onSubmit={absenden} noValidate className="formular">
+    <form id="bestellen" onSubmit={absenden} noValidate className="formular">
       {/* ---------- 1. Über das Kind ---------- */}
       <fieldset className="karte">
         <legend><span className="nummer">1</span> Über dein Kind</legend>
@@ -275,9 +297,24 @@ export default function BestellFormular() {
         <div className="feld">
           <label className="haekchen">
             <input type="checkbox" checked={!!angaben.datenschutzGelesen} onChange={(e) => setze("datenschutzGelesen", e.target.checked)} />
-            <span>Ich habe die <Link href="/datenschutz" target="_blank">Datenschutzhinweise</Link> gelesen.</span>
+            <span>
+              Ich habe die <Link href="/agb" target="_blank">AGB</Link>, die{" "}
+              <Link href="/widerruf" target="_blank">Widerrufsbelehrung</Link> und die{" "}
+              <Link href="/datenschutz" target="_blank">Datenschutzhinweise</Link> gelesen.
+            </span>
           </label>
           <F name="datenschutzGelesen" />
+        </div>
+
+        <div className="feld">
+          <label className="haekchen">
+            <input type="checkbox" checked={!!angaben.einwilligungWiderruf} onChange={(e) => setze("einwilligungWiderruf", e.target.checked)} />
+            <span>
+              Ich möchte, dass ihr sofort mit meinem Video beginnt. Mir ist bekannt, dass mein Widerrufsrecht
+              erlischt, sobald das Video vollständig erstellt ist.
+            </span>
+          </label>
+          <F name="einwilligungWiderruf" />
         </div>
       </fieldset>
 
@@ -286,9 +323,27 @@ export default function BestellFormular() {
         <p className="server-fehler" role="alert">Bitte prüfe die rot markierten Felder.</p>
       )}
 
+      {preisCent !== null && (
+        <div className="preis-box">
+          {geschwisterVon && <p className="preis-geschwister">🎁 Geschwisterpreis</p>}
+          <p className="preis">
+            {streichpreisCent && streichpreisCent > preisCent && (
+              <s aria-label={`statt ${euro(streichpreisCent)}`}>{euro(streichpreisCent)}</s>
+            )}{" "}
+            <strong>{euro(preisCent)}</strong>
+          </p>
+          <p className="hinweis">Einmalig, kein Abo. {steuerHinweis}</p>
+        </div>
+      )}
+
       <button type="submit" className="knopf-haupt" disabled={sendet || ladeFoto !== null}>
-        {sendet ? "Wird gesendet…" : "🎅 Video bestellen"}
+        {sendet
+          ? "Wird gesendet…"
+          : preisCent !== null
+            ? `🎅 Zahlungspflichtig bestellen – ${euro(preisCent)}`
+            : "🎅 Video bestellen"}
       </button>
+      {preisCent !== null && <p className="hinweis zentriert">Sichere Bezahlung über Stripe: Karte, Apple Pay, Google Pay u. v. m. Rabattcode im nächsten Schritt.</p>}
     </form>
   );
 }

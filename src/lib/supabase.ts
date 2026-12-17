@@ -38,7 +38,7 @@ export function supabase(): SupabaseClient {
 export type BestellungZeile = {
   id: string;
   erstellt_am: string;
-  status: "neu" | "in_arbeit" | "kopiere" | "fertig" | "fehler";
+  status: "wartet_auf_zahlung" | "neu" | "in_arbeit" | "kopiere" | "fertig" | "fehler";
   vorname: string;
   email: string;
   angaben: Record<string, unknown>;
@@ -48,6 +48,11 @@ export type BestellungZeile = {
   video_url: string | null;
   video_pfad: string | null;
   email_gesendet_am: string | null;
+  stripe_sitzung_id: string | null;
+  preis_cent: number | null;
+  bezahlt_cent: number | null;
+  bezahlt_am: string | null;
+  geschwister_von: string | null;
   fehler: string | null;
   loeschen_am: string;
 };

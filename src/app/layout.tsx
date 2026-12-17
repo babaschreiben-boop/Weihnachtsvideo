@@ -22,6 +22,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="inhalt">{children}</main>
         <footer className="fusszeile">
           <Link href="/">Startseite</Link>
+          <Link href="/agb">AGB</Link>
+          <Link href="/widerruf">Widerruf</Link>
           <Link href="/datenschutz">Datenschutz</Link>
           <Link href="/impressum">Impressum</Link>
         </footer>

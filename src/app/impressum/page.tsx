@@ -15,7 +15,7 @@ export default function Impressum() {
       <h2>Kontakt</h2>
       <p>E-Mail: [kontakt@deine-domain.de]<br />Telefon: [optional]</p>
       <h2>Umsatzsteuer</h2>
-      <p>[USt-IdNr. oder Hinweis auf Kleinunternehmerregelung nach § 19 UStG]</p>
+      <p>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).</p>
     </article>
   );
 }

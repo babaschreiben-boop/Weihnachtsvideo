@@ -9,6 +9,8 @@
 | Farben und Design | `src/app/globals.css` (ganz oben) |
 | Datenschutzerklärung | `src/app/datenschutz/page.tsx` |
 | Impressum | `src/app/impressum/page.tsx` |
+| AGB und Widerrufsbelehrung | `src/app/agb/page.tsx`, `src/app/widerruf/page.tsx` |
+| Preise (Normal-, Streich-, Geschwisterpreis) | `src/config/preise.ts` |
 
 Kleine Textänderungen kannst du direkt auf github.com machen: Datei öffnen, Stift-Symbol anklicken, ändern, „Commit changes“ drücken.
 
@@ -209,3 +211,51 @@ Online (auf Vercel) läuft diese Wartung später **jede Nacht automatisch** um c
 
 **Hinweis:** Änderungen an `.env.local` wirken nur auf deinem Computer. Online müssen sie unter
 Settings → Environment Variables geändert werden (danach „Redeploy“).
+
+## Schritt 5: Bezahlung mit Stripe
+
+Ab jetzt startet das Video erst, **nachdem** bezahlt wurde. Ablauf für die Eltern:
+Formular → „Zahlungspflichtig bestellen – 14,90 €“ → Bezahlseite von Stripe (Karte, Apple Pay, Google Pay, Rabattcode) → zurück auf die Videoseite → Video wird erstellt.
+
+Preise änderst du in **`src/config/preise.ts`** (Normalpreis, durchgestrichener Preis, Geschwisterpreis, wie viele Tage der Geschwisterpreis gilt).
+
+### A. Datenbank ergänzen (einmalig)
+Supabase → **SQL Editor** → den Block **„ERGÄNZUNG FÜR SCHRITT 5“** ganz unten aus `supabase/einrichtung.sql` einfügen → **Run**.
+
+### B. Test-Schlüssel holen
+1. https://dashboard.stripe.com anmelden.
+2. Oben rechts den Schalter **„Testmodus“** (bzw. „Sandbox“) einschalten. Im Testmodus fließt kein echtes Geld.
+3. **Entwickler** (Developers) → **API-Schlüssel** → bei **„Geheimer Schlüssel“** auf „Anzeigen“ klicken. Er beginnt mit `sk_test_`.
+4. In `.env.local` eintragen: `STRIPE_SECRET_KEY=sk_test_...` (nicht in den Chat kopieren!) und `npm run dev` neu starten.
+
+### C. Lokal testen
+1. http://localhost:3000 öffnen – über dem Formular steht jetzt ~~19,90 €~~ **14,90 €**.
+2. Formular ausfüllen, bestellen → du landest auf der Stripe-Bezahlseite.
+3. Testkarte: **4242 4242 4242 4242**, Ablaufdatum irgendein Datum in der Zukunft (z. B. 12/30), Prüfnummer **123**, beliebiger Name.
+4. Nach „Bezahlen“ kommst du zurück → „Zahlung wird bestätigt…“ → das Video wird wie gewohnt erstellt.
+5. Abbruch testen: auf der Stripe-Seite oben links auf „Zurück“ → die Seite zeigt „Jetzt bezahlen“.
+6. Im Stripe-Dashboard unter **Zahlungen** siehst du die Testzahlung.
+
+### D. Rabattcodes anlegen
+Stripe → **Produktkatalog** → **Gutscheine** (Coupons) → **Gutschein erstellen** (z. B. 20 % oder 3 € Rabatt) →
+im Gutschein **„Promotion-Code hinzufügen“** → Code eingeben, z. B. `WEIHNACHTEN20`.
+Den Code können Eltern auf der Bezahlseite unter „Rabattcode hinzufügen“ eingeben.
+Wichtig: Codes, die du im Testmodus anlegst, gelten nur im Testmodus – für echte Zahlungen später im Live-Modus noch einmal anlegen.
+
+### E. Geschwisterpreis
+Ist ein Video fertig, steht auf der Videoseite „Noch ein Kind in der Familie? … nur 9,90 €“.
+Der Knopf öffnet das Formular mit dem Geschwisterpreis (30 Tage lang gültig).
+
+### F. Online (Vercel)
+1. Vercel → Projekt → **Settings → Environment Variables** → `STRIPE_SECRET_KEY` hinzufügen.
+2. Stripe → **Entwickler → Webhooks** → **Endpunkt hinzufügen**:
+   - URL: `https://www.post-vom-nordpol.de/api/stripe-webhook`
+   - Ereignisse: `checkout.session.completed` und `checkout.session.async_payment_succeeded`
+3. Nach dem Speichern bei **„Signaturgeheimnis“** auf „Anzeigen“ → beginnt mit `whsec_` → in Vercel als `STRIPE_WEBHOOK_SECRET` eintragen.
+4. Vercel → **Deployments** → beim neuesten auf **⋯ → Redeploy**.
+
+> Ohne `STRIPE_SECRET_KEY` sind Bestellungen online **gesperrt** (damit niemand kostenlos Videos bekommt). Lokal ist das Video ohne Schlüssel weiterhin kostenlos zum Testen.
+
+### G. Echte Zahlungen (erst ganz am Ende)
+Bevor du live gehst: Impressum, Datenschutz, **AGB** und **Widerrufsbelehrung** mit deinen echten Angaben füllen (am besten prüfen lassen).
+Dann in Stripe den Testmodus ausschalten, Konto vollständig verifizieren (Bankkonto, Ausweis), den **Live**-Schlüssel `sk_live_...` und einen **Live**-Webhook anlegen und beide in Vercel ersetzen.

@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { VIDEO_BUCKET, supabase, supabaseEingerichtet } from "@/lib/supabase";
 import { holeBestellungMitStatus } from "@/lib/videoauftrag";
+import { geschwisterTage } from "@/config/preise";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -26,7 +27,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   }
 
   return NextResponse.json(
-    { status: b.status, vorname: b.vorname, videoUrl, downloadUrl, loeschenAm: b.loeschen_am },
+    {
+      status: b.status, vorname: b.vorname, videoUrl, downloadUrl, loeschenAm: b.loeschen_am,
+      preisCent: b.preis_cent,
+      // Geschwisterpreis anbieten, solange die Bezahlung nicht zu lange her ist
+      geschwisterBis: b.bezahlt_am ? new Date(new Date(b.bezahlt_am).getTime() + geschwisterTage * 86400000).toISOString() : null,
+    },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

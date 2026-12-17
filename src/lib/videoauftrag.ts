@@ -6,6 +6,9 @@
  *  4. Ergebnis (fertig / Fehler) speichern
  */
 import "server-only";
+import { after } from "next/server";
+import { geschwisterTage, geschwisterpreisCent, preisCent } from "@/config/preise";
+import { istBezahlt, stripeEingerichtet } from "@/lib/stripe";
 import type { FotoFeld, Szene } from "@/lib/bestellung";
 import { baueRenderScript, holeRender, starteRender, type RenderStatus, type SzenenMedien } from "@/lib/creatomate";
 import { elevenlabsEingerichtet, sprich } from "@/lib/elevenlabs";
@@ -19,6 +22,10 @@ type NeueBestellung = {
   angaben: object;
   skript: Szene[];
   fotos: Partial<Record<FotoFeld, Uint8Array>>;
+  /** "wartet_auf_zahlung" mit Stripe, sonst "neu" (kostenloser Testmodus) */
+  status: "neu" | "wartet_auf_zahlung";
+  preisCent: number | null;
+  geschwisterVon: string | null;
 };
 
 /** Öffentliche Adresse der Website, z. B. https://weihnachtsmann-video.de (für den Webhook) */
@@ -45,7 +52,9 @@ export async function erstelleVideoauftrag(b: NeueBestellung) {
 
   const { error: dbFehler } = await db.from("bestellungen").insert({
     id: b.id,
-    status: "neu",
+    status: b.status,
+    preis_cent: b.preisCent,
+    geschwister_von: b.geschwisterVon,
     vorname: b.vorname,
     email: b.email,
     angaben: b.angaben,
@@ -53,6 +62,50 @@ export async function erstelleVideoauftrag(b: NeueBestellung) {
     fotos: Object.keys(b.fotos),
   });
   if (dbFehler) throw new Error(`Speichern in der Datenbank fehlgeschlagen: ${dbFehler.message}`);
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Preis für eine neue Bestellung. Der Geschwisterpreis gilt, wenn der Link von einer
+ * bezahlten Bestellung stammt, die höchstens `geschwisterTage` Tage alt ist.
+ */
+export async function ermittlePreis(geschwisterVon?: string | null) {
+  if (geschwisterVon && UUID.test(geschwisterVon)) {
+    const { data } = await supabase().from("bestellungen").select("bezahlt_am").eq("id", geschwisterVon).maybeSingle<{ bezahlt_am: string | null }>();
+    const grenze = Date.now() - geschwisterTage * 24 * 3600 * 1000;
+    if (data?.bezahlt_am && new Date(data.bezahlt_am).getTime() > grenze) {
+      return { preisCent: geschwisterpreisCent, geschwisterVon };
+    }
+  }
+  return { preisCent, geschwisterVon: null };
+}
+
+/**
+ * Zahlung ist eingegangen: Bestellung freigeben und Video starten.
+ * Wird vom Stripe-Webhook UND von der Statusseite aufgerufen – passiert aber nur einmal,
+ * weil nur eine Bestellung mit Status "wartet_auf_zahlung" umgestellt wird.
+ */
+export async function bestaetigeZahlung(id: string, betragCent: number | null) {
+  const { data } = await supabase()
+    .from("bestellungen")
+    .update({ status: "neu", bezahlt_am: new Date().toISOString(), bezahlt_cent: betragCent })
+    .eq("id", id).eq("status", "wartet_auf_zahlung").select("id");
+  if (!data?.length) return false;
+  console.log(`💶 Zahlung für Bestellung ${id} eingegangen (${((betragCent ?? 0) / 100).toFixed(2)} €) – Video wird erstellt`);
+  after(() => produziereVideo(id));
+  return true;
+}
+
+/** Fragt bei Stripe nach, ob eine offene Bestellung inzwischen bezahlt wurde. */
+async function pruefeZahlung(b: BestellungZeile) {
+  if (b.status !== "wartet_auf_zahlung" || !b.stripe_sitzung_id || !stripeEingerichtet()) return;
+  try {
+    const { bezahlt, betragCent } = await istBezahlt(b.stripe_sitzung_id);
+    if (bezahlt) await bestaetigeZahlung(b.id, betragCent);
+  } catch (e) {
+    console.error("Zahlungsabfrage bei Stripe fehlgeschlagen:", e instanceof Error ? e.message : e);
+  }
 }
 
 /** Führt Aufgaben mit höchstens `parallel` gleichzeitig aus (ElevenLabs erlaubt nur wenige gleichzeitig) */
@@ -211,6 +264,10 @@ export async function holeBestellungMitStatus(id: string): Promise<BestellungZei
     await pruefeRender(b);
     return lies();
   }
+  if (b.status === "wartet_auf_zahlung") {
+    await pruefeZahlung(b);
+    return lies();
+  }
   return b;
 }
 
@@ -229,16 +286,31 @@ export async function loescheBestellung(id: string) {
  *  1. Abgelaufene Bestellungen (älter als 30 Tage) vollständig löschen
  *  2. Hängengebliebene Videos bei Creatomate nachfragen
  *  3. Nicht verschickte E-Mails erneut versuchen
+ *  4. Nie bezahlte Bestellungen nach 24 Stunden löschen (Datensparsamkeit)
  */
 export async function wartung() {
   const db = supabase();
-  const bericht = { geloescht: 0, nachgefragt: 0, emailsNachgeholt: 0, fehler: [] as string[] };
+  const bericht = { geloescht: 0, unbezahltGeloescht: 0, nachgefragt: 0, emailsNachgeholt: 0, fehler: [] as string[] };
 
   const { data: abgelaufen } = await db.from("bestellungen").select("id").lt("loeschen_am", new Date().toISOString()).limit(200);
   for (const { id } of abgelaufen ?? []) {
     try {
       await loescheBestellung(id);
       bericht.geloescht++;
+    } catch (e) {
+      bericht.fehler.push(String(e));
+    }
+  }
+
+  const gestern = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { data: unbezahlt } = await db.from("bestellungen").select("*").eq("status", "wartet_auf_zahlung").lt("erstellt_am", gestern).limit(200);
+  for (const b of (unbezahlt ?? []) as BestellungZeile[]) {
+    try {
+      await pruefeZahlung(b); // zur Sicherheit: vielleicht doch bezahlt?
+      const { data: noch } = await db.from("bestellungen").select("status").eq("id", b.id).single<{ status: string }>();
+      if (noch?.status !== "wartet_auf_zahlung") continue;
+      await loescheBestellung(b.id);
+      bericht.unbezahltGeloescht++;
     } catch (e) {
       bericht.fehler.push(String(e));
     }
@@ -259,6 +331,6 @@ export async function wartung() {
     bericht.emailsNachgeholt++;
   }
 
-  console.log(`🧹 Wartung: ${bericht.geloescht} gelöscht, ${bericht.nachgefragt} nachgefragt, ${bericht.emailsNachgeholt} E-Mails geprüft`);
+  console.log(`🧹 Wartung: ${bericht.geloescht} gelöscht, ${bericht.unbezahltGeloescht} unbezahlte gelöscht, ${bericht.nachgefragt} nachgefragt, ${bericht.emailsNachgeholt} E-Mails geprüft`);
   return bericht;
 }

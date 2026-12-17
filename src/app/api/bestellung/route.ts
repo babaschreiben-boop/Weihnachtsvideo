@@ -1,7 +1,8 @@
 /**
  * Nimmt eine Bestellung entgegen.
  *
- * Sind Supabase und Creatomate eingerichtet: Fotos speichern, Bestellung anlegen, Video starten.
+ * Mit Stripe: Fotos speichern, Bestellung anlegen, zur Bezahlseite weiterleiten. Das Video startet erst nach der Zahlung.
+ * Ohne Stripe (nur beim lokalen Testen): Fotos speichern, Bestellung anlegen, Video sofort starten.
  * Sonst (Testmodus): Beim lokalen Testen wird die Bestellung im Ordner "lokale-bestellungen" gespeichert.
  */
 import { NextResponse, after } from "next/server";
@@ -11,7 +12,9 @@ import path from "node:path";
 import { type Angaben, type FotoFeld, baueSkript, fotoFelder, pruefeAngaben } from "@/lib/bestellung";
 import { supabaseEingerichtet } from "@/lib/supabase";
 import { creatomateEingerichtet } from "@/lib/creatomate";
-import { erstelleVideoauftrag, produziereVideo } from "@/lib/videoauftrag";
+import { erstelleVideoauftrag, ermittlePreis, produziereVideo } from "@/lib/videoauftrag";
+import { erstelleBezahlseite, stripeEingerichtet } from "@/lib/stripe";
+import { supabase } from "@/lib/supabase";
 
 const MAX_FOTO_BYTES = 5 * 1024 * 1024;
 
@@ -65,14 +68,38 @@ export async function POST(request: Request) {
 
   // ---------- Echter Ablauf: Supabase + Creatomate ----------
   if (supabaseEingerichtet() && creatomateEingerichtet()) {
+    const mitBezahlung = stripeEingerichtet();
+    // Online niemals kostenlose Videos verschicken
+    if (!mitBezahlung && process.env.VERCEL) {
+      console.error("❌ STRIPE_SECRET_KEY fehlt – Bestellungen sind gesperrt.");
+      return NextResponse.json({ meldung: "Bestellungen sind gerade nicht möglich. Bitte versuche es später noch einmal." }, { status: 503 });
+    }
     try {
-      await erstelleVideoauftrag({ id, vorname, email, angaben: sauber, skript, fotos });
-      // Stimme + Video laufen weiter, nachdem die Eltern schon die Statusseite sehen
+      const preis = mitBezahlung ? await ermittlePreis(String(formular.get("geschwisterVon") ?? "")) : { preisCent: null, geschwisterVon: null };
+      await erstelleVideoauftrag({
+        id, vorname, email, angaben: sauber, skript, fotos,
+        status: mitBezahlung ? "wartet_auf_zahlung" : "neu",
+        preisCent: preis.preisCent,
+        geschwisterVon: preis.geschwisterVon,
+      });
+
+      if (mitBezahlung) {
+        const seite = await erstelleBezahlseite({
+          bestellungId: id, vorname, email,
+          preisCent: preis.preisCent!,
+          geschwister: !!preis.geschwisterVon,
+          seitenUrl: new URL(request.url).origin,
+        });
+        await supabase().from("bestellungen").update({ stripe_sitzung_id: seite.sitzungId }).eq("id", id);
+        return NextResponse.json({ ok: true, id, zahlungsUrl: seite.url });
+      }
+
+      // Kostenloser Testmodus (lokal ohne Stripe): Stimme + Video starten sofort
       after(() => produziereVideo(id));
       return NextResponse.json({ ok: true, id, statusSeite: `/video/${id}` });
     } catch (e) {
       console.error("❌ Bestellung fehlgeschlagen:", e instanceof Error ? e.message : e);
-      return NextResponse.json({ meldung: "Beim Erstellen des Videos ist ein Fehler aufgetreten. Bitte versuche es später noch einmal." }, { status: 500 });
+      return NextResponse.json({ meldung: "Bei der Bestellung ist ein Fehler aufgetreten. Bitte versuche es später noch einmal." }, { status: 500 });
     }
   }
 

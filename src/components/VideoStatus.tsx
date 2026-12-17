@@ -2,17 +2,50 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { euro, geschwisterpreisCent } from "@/config/preise";
 
 type Stand = {
-  status: "neu" | "in_arbeit" | "kopiere" | "fertig" | "fehler" | "unbekannt";
+  status: "wartet_auf_zahlung" | "neu" | "in_arbeit" | "kopiere" | "fertig" | "fehler" | "unbekannt";
   vorname?: string;
   videoUrl?: string | null;
   downloadUrl?: string | null;
   loeschenAm?: string;
+  preisCent?: number | null;
+  geschwisterBis?: string | null;
 };
 
-export default function VideoStatus({ id }: { id: string }) {
+function ErneutBezahlen({ id, preisCent }: { id: string; preisCent?: number | null }) {
+  const [laedt, setLaedt] = useState(false);
+  const [fehler, setFehler] = useState("");
+  async function bezahlen() {
+    setLaedt(true);
+    setFehler("");
+    try {
+      const antwort = await fetch(`/api/bezahlen/${id}`, { method: "POST" });
+      const daten = await antwort.json().catch(() => ({}));
+      if (antwort.ok && daten.zahlungsUrl) {
+        window.location.href = daten.zahlungsUrl;
+        return;
+      }
+      setFehler(daten.meldung ?? "Das hat leider nicht geklappt.");
+    } catch {
+      setFehler("Keine Verbindung. Bitte versuche es erneut.");
+    }
+    setLaedt(false);
+  }
+  return (
+    <>
+      <button type="button" className="knopf-haupt" onClick={bezahlen} disabled={laedt}>
+        {laedt ? "Einen Moment…" : `💳 Jetzt bezahlen${preisCent ? ` – ${euro(preisCent)}` : ""}`}
+      </button>
+      {fehler && <p className="server-fehler" role="alert">{fehler}</p>}
+    </>
+  );
+}
+
+export default function VideoStatus({ id, abgebrochen = false }: { id: string; abgebrochen?: boolean }) {
   const [stand, setStand] = useState<Stand | null>(null);
+  const [zahlungsVersuche, setZahlungsVersuche] = useState(0);
 
   useEffect(() => {
     let aktiv = true;
@@ -24,13 +57,18 @@ export default function VideoStatus({ id }: { id: string }) {
         if (!aktiv) return;
         setStand(daten);
         if (daten.status === "neu" || daten.status === "in_arbeit" || daten.status === "kopiere") timer = setTimeout(frage, 5000);
+        // Nach der Rückkehr von Stripe kann die Bestätigung ein paar Sekunden dauern
+        if (daten.status === "wartet_auf_zahlung" && !abgebrochen) {
+          setZahlungsVersuche((n) => n + 1);
+          timer = setTimeout(frage, 3000);
+        }
       } catch {
         if (aktiv) timer = setTimeout(frage, 8000);
       }
     }
     frage();
     return () => { aktiv = false; clearTimeout(timer); };
-  }, [id]);
+  }, [id, abgebrochen]);
 
   if (!stand) return <section className="karte danke"><p className="danke-symbol">⏳</p><p>Einen Moment…</p></section>;
 
@@ -41,6 +79,25 @@ export default function VideoStatus({ id }: { id: string }) {
         <h1>Video nicht gefunden</h1>
         <p>Dieses Video gibt es nicht (mehr). Videos werden nach 30 Tagen automatisch gelöscht.</p>
         <Link href="/" className="knopf-haupt">Zur Startseite</Link>
+      </section>
+    );
+  }
+
+  if (stand.status === "wartet_auf_zahlung") {
+    // Direkt nach der Zahlung kurz warten, bis Stripe sie bestätigt hat
+    if (!abgebrochen && zahlungsVersuche < 10) {
+      return <section className="karte danke"><p className="danke-symbol wackeln" aria-hidden>💳</p><p>Zahlung wird bestätigt…</p></section>;
+    }
+    return (
+      <section className="karte danke">
+        <p className="danke-symbol" aria-hidden>🎅</p>
+        <h1>Fast geschafft!</h1>
+        <p>
+          {abgebrochen ? "Die Bezahlung wurde abgebrochen. " : "Wir haben noch keine Zahlung erhalten. "}
+          Deine Angaben für {stand.vorname} sind gespeichert. Sobald die Zahlung da ist, beginnt der Weihnachtsmann mit dem Video.
+        </p>
+        <ErneutBezahlen id={id} preisCent={stand.preisCent} />
+        <p className="hinweis">Ohne Zahlung werden deine Angaben und Fotos nach 24 Stunden automatisch gelöscht.</p>
       </section>
     );
   }
@@ -63,6 +120,13 @@ export default function VideoStatus({ id }: { id: string }) {
         <video src={stand.videoUrl} controls playsInline preload="metadata" className="video-player" />
         <a href={stand.downloadUrl ?? stand.videoUrl} download className="knopf-haupt">⬇️ Video herunterladen</a>
         {datum && <p className="hinweis">Bitte lade das Video bis zum {datum} herunter. Danach wird es aus Datenschutzgründen automatisch gelöscht.</p>}
+        {stand.geschwisterBis && new Date(stand.geschwisterBis) > new Date() && (
+          <div className="geschwister-box">
+            <strong>👧👦 Noch ein Kind in der Familie?</strong>
+            <p>Jedes weitere Video kostet nur <strong>{euro(geschwisterpreisCent)}</strong> (bis zum {new Date(stand.geschwisterBis).toLocaleDateString("de-DE")}).</p>
+            <Link href={`/?geschwister=${id}#bestellen`} className="knopf-zweit">Video für Geschwister bestellen</Link>
+          </div>
+        )}
       </section>
     );
   }

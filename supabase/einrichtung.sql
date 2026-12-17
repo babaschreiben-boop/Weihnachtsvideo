@@ -62,3 +62,15 @@ values ('videos', 'videos', false, 52428800, array['video/mp4'])
 on conflict (id) do nothing;
 
 notify pgrst, 'reload schema';
+
+-- ============================================================
+--  ERGÄNZUNG FÜR SCHRITT 5 (Bezahlung mit Stripe)
+-- ============================================================
+
+alter table public.bestellungen add column if not exists stripe_sitzung_id text;
+alter table public.bestellungen add column if not exists preis_cent integer;
+alter table public.bestellungen add column if not exists bezahlt_cent integer;
+alter table public.bestellungen add column if not exists bezahlt_am timestamptz;
+alter table public.bestellungen add column if not exists geschwister_von uuid;
+
+notify pgrst, 'reload schema';

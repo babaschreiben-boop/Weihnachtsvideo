@@ -44,9 +44,9 @@ export default function Datenschutz() {
       <h2>4. Speicherdauer – automatische Löschung nach 30 Tagen</h2>
       <p>
         Fotos, Angaben zum Kind und das fertige Video werden <strong>30 Tage nach der Bestellung automatisch
-        gelöscht</strong>. Die gesprochenen Sprachaufnahmen löschen wir bereits, sobald das Video fertig ist.
-        Bitte lade das Video innerhalb der 30 Tage herunter. Rechnungsdaten bewahren wir nur so lange auf, wie es
-        gesetzlich vorgeschrieben ist.
+        gelöscht</strong>. Die gesprochenen Sprachaufnahmen löschen wir bereits, sobald das Video fertig ist. Wird eine Bestellung nicht bezahlt, löschen wir alle Angaben und Fotos nach 24 Stunden.
+        Bitte lade das Video innerhalb der 30 Tage herunter. Zahlungsbelege (Name, E-Mail, Betrag) liegen bei Stripe und werden dort so lange aufbewahrt, wie es
+        gesetzlich vorgeschrieben ist (in der Regel 10 Jahre).
       </p>
 
       <h2>5. Dienstleister (Auftragsverarbeiter)</h2>

@@ -49,6 +49,7 @@ export type Angaben = {
   einwilligungFoto: boolean;
   einwilligungAndere: boolean;
   datenschutzGelesen: boolean;
+  einwilligungWiderruf: boolean;
 };
 
 type Auswahlfeld = {
@@ -98,7 +99,8 @@ export function pruefeAngaben(a: Partial<Angaben>, fotos: Partial<Record<FotoFel
   if (!a.einwilligungFoto) fehler.einwilligungFoto = "Ohne diese Einwilligung können wir das Video leider nicht erstellen.";
   const andereFotos = fotos.besteller || fotos.familie;
   if (andereFotos && !a.einwilligungAndere) fehler.einwilligungAndere = "Bitte bestätige das Einverständnis der abgebildeten Personen.";
-  if (!a.datenschutzGelesen) fehler.datenschutzGelesen = "Bitte bestätige die Datenschutzhinweise.";
+  if (!a.datenschutzGelesen) fehler.datenschutzGelesen = "Bitte bestätige, dass du AGB, Widerrufsbelehrung und Datenschutzhinweise gelesen hast.";
+  if (!a.einwilligungWiderruf) fehler.einwilligungWiderruf = "Bitte bestätige, dass wir sofort mit deinem Video beginnen dürfen.";
 
   return fehler;
 }

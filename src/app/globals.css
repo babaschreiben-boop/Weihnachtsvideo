@@ -246,6 +246,45 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
   cursor: pointer;
 }
 
+/* ---------- Preis ---------- */
+.preis-box {
+  text-align: center;
+  background: var(--papier);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 18px 0 14px;
+}
+.preis { margin: 0; font-size: 1.7rem; font-family: var(--schrift-titel), Georgia, serif; color: var(--weinrot); }
+.preis s, .kopf-preis s { color: var(--grau); font-size: 0.7em; margin-right: 6px; }
+.kopf-preis s { color: rgba(251, 246, 234, 0.65); }
+.preis-geschwister { margin: 0 0 4px; font-weight: 700; color: var(--tannengruen); }
+.kopf-preis { text-align: center; color: var(--gold-hell); font-size: 1.35rem; margin: 4px 0 18px; }
+.kopf-preis .preis-geschwister { color: var(--gold-hell); font-size: 1rem; }
+.zentriert { text-align: center; }
+.formular > .hinweis.zentriert { color: rgba(251, 246, 234, 0.8); }
+
+.geschwister-box {
+  margin-top: 22px;
+  background: var(--creme);
+  border: 1px dashed var(--gold);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  text-align: center;
+}
+.geschwister-box p { margin: 6px 0 12px; }
+.knopf-zweit {
+  display: inline-block;
+  font-weight: 700;
+  color: var(--tannengruen);
+  background: #fff;
+  border: 2px solid var(--tannengruen);
+  border-radius: 999px;
+  padding: 10px 20px;
+  text-decoration: none;
+}
+.knopf-zweit:hover { background: var(--tannengruen); color: #fff; }
+
 .server-fehler {
   background: #fdecea;
   border: 1px solid var(--fehler);
