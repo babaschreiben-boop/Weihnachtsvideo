@@ -335,3 +335,17 @@ Die Nummer ist die Auftrags-ID bei Higgsfield.
 | Werkstatt-Halle innen | `9ad04bd0-2f33-46c9-b4da-9bfcd76dfbf5` | Rundfenster mit Nordlicht, Elfen, Spielzeugbahn auf der Galerie |
 
 Probeszene (Szene 9, Muse Video 2.0, 8 s, 8 Credits): Job `0935220f-5161-4898-9e5a-6ada8133b8de`
+
+### Erzeugte Szenen (Muse Video 2.0)
+
+| Szene | Job-ID | Status |
+|---|---|---|
+| 1 Sternenhimmel | `efc8bae7-264c-4088-824d-305ed5cd22b7` | ✅ fertig |
+| 2 Eismeer | `d7886ac8-f98e-4bb6-bb38-433631499d19` | ✅ fertig |
+| 3 Eisbären | `b7ef0ab6-2151-4953-8ba5-2e1b9dda9adf` | ✅ fertig |
+| 4 Rentierherde | `befb5df3-d61f-4139-8519-83dc8bb48b8d` | ✅ fertig |
+| 5 Schlucht | `7b4751ec-5577-4290-86d6-8938f92c441f` | ✅ fertig |
+| 6 Dorf | `7a341a16-4302-48cb-a08f-0e7f237e8acd` | ✅ fertig |
+| 7 Filmtitel (Kamera fest) | `f2905ed7-4507-454d-ac89-266c61885bba` | ✅ fertig |
+| 8 In die Werkstatt | `03bb4ffd-c9b9-444c-a813-b1a663c96ef7` | ✅ fertig |
+| 9 Weihnachtsmann | `0935220f-5161-4898-9e5a-6ada8133b8de` | ✅ Probeszene |
