@@ -309,3 +309,14 @@ Fast ohne Worte, getragen von großer, zauberhafter Musik.*
 Du hast gerade 54 Credits, das reicht für die Referenzbilder und eine Probeszene.
 Für den ganzen Film brauchst du mehr Credits. Das ist aber eine **einmalige** Ausgabe: Danach kostet jede Bestellung nur noch die Stimme und den Videoschnitt, wie bisher.
 Vor jedem Schritt nenne ich dir die genauen Kosten, bevor etwas erzeugt wird.
+
+---
+
+## Ausgewählte Vorlagebilder (Higgsfield)
+
+Diese Bilder sind die festen Vorlagen. Jede Videoszene wird mit ihnen erzeugt, damit alle Figuren immer gleich aussehen.
+Die Nummer ist die Auftrags-ID bei Higgsfield.
+
+| Figur / Ort | Higgsfield-ID | Notiz |
+|---|---|---|
+| Weihnachtsmann | `2891a84e-0533-4f9f-9f31-0d8ccaefe728` | im Sessel am Kamin, wärmstes Licht, Mund ganz vom Bart verdeckt |
