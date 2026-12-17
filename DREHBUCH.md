@@ -327,3 +327,11 @@ Die Nummer ist die Auftrags-ID bei Higgsfield.
 | Eulalia (fliegend) | `fdaa90d9-8598-41be-a39d-3163bc67a21f` | fliegt mit dem Brief durchs Nordlicht |
 | Goldenes Buch (aufgeschlagen) | `d6e5cab2-4a78-4215-bfe4-22e0b799fd72` | von oben, leerer ovaler Goldrahmen fürs Kinderfoto |
 | Goldenes Buch (geschlossen) | `219c3812-6687-4772-8fb6-64fcc21fb781` | Goldeinband mit Edelstein-Stern und Schließe |
+| Funkel (Stall) | `790e6672-8d02-4e75-863a-d929d65df975` | Geweih, leuchtend rote Nase, rotes Geschirr mit Glöckchen |
+| Funkel (Schnee) | `bfdb78ef-9833-4168-893b-93b56b97903a` | draußen unter Nordlichtern, Kopf stolz erhoben |
+| Schlitten (Stern dunkel) | `a8a683b8-f19c-4b37-ad62-92cb5d8b6152` | im Stall, Sternenlaterne erloschen |
+| Schlitten (Stern leuchtet) | `c4e58e2d-c015-4c7b-a366-222d49ecc244` | draußen im Schnee, Stern strahlt golden |
+| Dorf (Luftbild, Nacht) | `6eb52d28-1564-4631-a16d-1ea0d9feea15` | Werkstatt mit rundem Fenster in der Mitte, Nordlichter |
+| Werkstatt-Halle innen | `9ad04bd0-2f33-46c9-b4da-9bfcd76dfbf5` | Rundfenster mit Nordlicht, Elfen, Spielzeugbahn auf der Galerie |
+
+Probeszene (Szene 9, Muse Video 2.0, 8 s, 8 Credits): Job `0935220f-5161-4898-9e5a-6ada8133b8de`
