@@ -362,6 +362,14 @@ Probeszene (Szene 9, Muse Video 2.0, 8 s, 8 Credits): Job `0935220f-5161-4898-9e
 | 20 Kaminsims (Kamera fest, Rahmen hochkant) | `c36a9030-80b8-487d-a935-f531ef30932e` | ✅ fertig |
 | 21 Ertappt! | `2aba4731-58de-4200-9231-35e618f8f630` | ✅ fertig |
 | 22 Das Lächeln | `dffd9981-1605-4a6c-9b24-0e9ddcb672a5` | ✅ fertig |
+| 23 Alarm! | `73b6c2e1-9c35-4d41-af5e-852ba7761c63` | ✅ fertig |
+| 24 Der dunkle Stern | `a0a47f5f-8280-4365-b6e2-942d4e79cb83` | ✅ fertig |
+| 25 Ratlos | `7da7f4b2-0f23-4870-8549-5e5267480db4` | ✅ fertig |
+| 26 Flockes Idee | `2c1ec4ae-fb6a-402b-9acc-d3fa95a6adf5` | ✅ fertig |
+| 27 Die Worte (Stern bleibt dunkel) | `478b4d32-41ce-492e-94d2-ddbb5d8faa87` | ✅ fertig |
+| 28 Der Stern leuchtet! | `bfd4fbf9-12a8-4fb7-916c-5a2a08b18a8c` | ✅ fertig |
+| 29 Lichtkugel fürs Hausfoto (Kamera fest) | `2a522e28-0d5a-449e-8ae8-12fce563d55c` | ✅ fertig |
+| 29b Ersatz ohne Hausfoto: Kleinstadt im Sternenlicht | `5b591015-c8d4-44cf-9f75-88d48db50f31` | ✅ fertig |
 
 **Tipp aus Akt 1:** Mit den Eulen-Vorlagebildern blockiert der Higgsfield-Filter fälschlich die Szene („nsfw“).
 Die Eule deshalb nur per Text beschreiben. Bei Flocke immer „live-action, real child actor, not animated“ dazuschreiben, sonst wird er zur Trickfigur.
