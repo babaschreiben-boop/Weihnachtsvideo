@@ -356,6 +356,12 @@ Probeszene (Szene 9, Muse Video 2.0, 8 s, 8 Credits): Job `0935220f-5161-4898-9e
 | 14 Brief von oben (Kamera fest) | `15b200bf-9835-44ca-b7c0-ce17250ae649` | ✅ fertig |
 | 15 Goldenes Buch | `c6d2f23a-129e-47f6-847c-6e01add92114` | ✅ fertig |
 | 16 Seite des Kindes (Kamera fest) | `1a9038c6-7bd6-435f-a2d6-fbb5263cf247` | ✅ fertig |
+| 17 Weihnachtsmann liest | `2c1ca418-e72b-4890-9393-92dead198aca` | ✅ fertig |
+| 18 Plätzchenklau | `ab473942-a354-4ba2-98f8-a246c2d831d8` | ✅ fertig |
+| 19 Stern im Buch (Kamera fest) | `50353cd1-d617-48a1-9f35-cc5141eb8c95` | ✅ fertig |
+| 20 Kaminsims (Kamera fest, Rahmen hochkant) | `c36a9030-80b8-487d-a935-f531ef30932e` | ✅ fertig |
+| 21 Ertappt! | `2aba4731-58de-4200-9231-35e618f8f630` | ✅ fertig |
+| 22 Das Lächeln | `dffd9981-1605-4a6c-9b24-0e9ddcb672a5` | ✅ fertig |
 
 **Tipp aus Akt 1:** Mit den Eulen-Vorlagebildern blockiert der Higgsfield-Filter fälschlich die Szene („nsfw“).
 Die Eule deshalb nur per Text beschreiben. Bei Flocke immer „live-action, real child actor, not animated“ dazuschreiben, sonst wird er zur Trickfigur.
