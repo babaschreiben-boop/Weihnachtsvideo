@@ -320,3 +320,4 @@ Die Nummer ist die Auftrags-ID bei Higgsfield.
 | Figur / Ort | Higgsfield-ID | Notiz |
 |---|---|---|
 | Weihnachtsmann | `2891a84e-0533-4f9f-9f31-0d8ccaefe728` | im Sessel am Kamin, wärmstes Licht, Mund ganz vom Bart verdeckt |
+| Flocke (Wichtel) | `393f658a-a3de-40c5-9ddb-aa65af89cfee` | echtes Kind im Wichtelkostüm, rote Locken, roter Filzhut mit Glöckchen, grüne Tunika, roter Schal |
