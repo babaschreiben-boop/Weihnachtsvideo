@@ -47,7 +47,7 @@ export const untertitelAnzeigen = false;
  * Solange url leer ist (""), hat das Video keine Musik.
  */
 export const musik = {
-  url: "",
+  url: "https://efwcuvxpsliuaryovhwf.supabase.co/storage/v1/object/public/vorlagen/peacockmusic-christmas-calm-642091.mp3",
   lautstaerke: "12%", // leise unter der Stimme. Lauter: z. B. "20%"
   ausblendenSekunden: 3, // am Ende sanft ausblenden
 };
