@@ -349,3 +349,14 @@ Probeszene (Szene 9, Muse Video 2.0, 8 s, 8 Credits): Job `0935220f-5161-4898-9e
 | 7 Filmtitel (Kamera fest) | `f2905ed7-4507-454d-ac89-266c61885bba` | ✅ fertig |
 | 8 In die Werkstatt | `03bb4ffd-c9b9-444c-a813-b1a663c96ef7` | ✅ fertig |
 | 9 Weihnachtsmann | `0935220f-5161-4898-9e5a-6ada8133b8de` | ✅ Probeszene |
+| 10 Eulalia im Sturm | `a6f77762-7ba1-4e31-9cf8-e997a67e510a` | ✅ fertig |
+| 11 Postfenster | `70e75400-4a7a-4de5-95a9-4c874501bd07` | ✅ fertig |
+| 12 Flocke rennt | `bb981480-c3b8-457e-a490-0af841cea3a6` | ✅ fertig |
+| 13 Brief kommt an | `9947d661-46ca-45ab-a6f5-18692cfcb04a` | ✅ fertig |
+| 14 Brief von oben (Kamera fest) | `15b200bf-9835-44ca-b7c0-ce17250ae649` | ✅ fertig |
+| 15 Goldenes Buch | `c6d2f23a-129e-47f6-847c-6e01add92114` | ✅ fertig |
+| 16 Seite des Kindes (Kamera fest) | `1a9038c6-7bd6-435f-a2d6-fbb5263cf247` | ✅ fertig |
+
+**Tipp aus Akt 1:** Mit den Eulen-Vorlagebildern blockiert der Higgsfield-Filter fälschlich die Szene („nsfw“).
+Die Eule deshalb nur per Text beschreiben. Bei Flocke immer „live-action, real child actor, not animated“ dazuschreiben, sonst wird er zur Trickfigur.
+Blockierte Versuche kosten keine Credits.
