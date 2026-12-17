@@ -21,8 +21,10 @@ Erst als er vorliest, was für ein besonderes Kind {name} ist, leuchtet der Ster
 | **Der Weihnachtsmann** | warmherzig, dichter weißer Vollbart, kleine runde Brille | erzählt die ganze Geschichte |
 | **Flocke**, der kleinste Wichtel | tollpatschig, aber mit dem größten Herzen am Nordpol | stolpert mit dem Brief durch die Werkstatt, hat in der Not die rettende Idee und versteckt sich am Ende heimlich im Geschenkesack |
 | **Eulalia**, die Schneeeule | bringt den Brief durch den Sturm | ist ganz verrückt nach Plätzchen und stibitzt immer eins, wenn keiner hinschaut. Am Ende fliegt sie neben dem Schlitten her |
-| **Funkel**, das jüngste Rentier | klein, flauschig, ein bisschen ängstlich | darf zum ersten Mal mitfliegen und traut sich nicht. Als der Stern wieder leuchtet, wird Funkel ganz mutig und darf vorne fliegen |
-| **Die Weihnachtsfrau** | gemütlich, mit Strickjacke und Kakaotasse | bringt Kakao, ertappt Eulalia beim Plätzchenklau und bindet dem Weihnachtsmann vor dem Abflug den Schal um |
+| **Funkel**, das Rentier mit der roten Nase | junges, aber schon kräftiges Rentier mit Geweih und einer leuchtend roten Nase | soll in diesem Jahr zum ersten Mal ganz vorne am Schlitten ziehen und ist furchtbar aufgeregt. Als der Stern wieder leuchtet, fasst Funkel Mut und führt den Schlitten an |
+| **Der Schlitten** | prächtiger roter Holzschlitten mit Goldverzierungen, vorne die große Sternenlaterne | ohne den leuchtenden Stern kann er nicht losfliegen |
+
+**Hinweis:** Funkel hat eine rote Nase, ist aber unsere eigene Figur mit eigenem Namen. Den Weg leuchtet bei uns der Weihnachtsstern, nicht die Nase.
 
 Die Nebenfiguren sprechen **nicht**, sie erzählen ihre Geschichten nur mit Bildern: mit Blicken, Gesten und kleinen Missgeschicken.
 Dadurch gibt es zwischen den gesprochenen Sätzen immer etwas zu entdecken, und die Geschichte bleibt lebendig.
@@ -96,7 +98,7 @@ Fast ohne Worte, getragen von großer, zauberhafter Musik.*
 🎥 Auf einer Eisscholle schauen eine Eisbärenmutter und ihr Junges neugierig nach oben, als die Kamera an ihnen vorbeirauscht.
 
 **4 · Die Rentierherde** (≈ 8 s)
-🎥 Über einer weiten Schneeebene galoppiert eine Rentierherde, Schnee stiebt auf. Ganz hinten hüpft ein besonders kleines, flauschiges Rentier hinterher und kommt kaum mit: **Funkel**.
+🎥 Über einer weiten Schneeebene galoppiert eine Rentierherde, Schnee stiebt auf. Mittendrin ein Rentier mit leuchtend roter Nase, das übermütig einen Hüpfer macht: **Funkel**.
 
 **5 · Durch die Eisberge** (≈ 7 s)
 🎥 Die Kamera fliegt durch eine enge Schlucht zwischen schneebedeckten Gipfeln. Am Ende öffnet sich der Blick in ein Tal voller warmer Lichter.
@@ -176,8 +178,8 @@ Fast ohne Worte, getragen von großer, zauberhafter Musik.*
 🎅 *„[FAMILIENFOTO]“*
 ↪ *Ohne Foto:* Szene entfällt.
 
-**21 · Die Weihnachtsfrau** (≈ 8 s)
-🎥 Die Weihnachtsfrau kommt mit zwei dampfenden Kakaotassen herein. Sie stellt eine neben den Weihnachtsmann, entdeckt den fast leeren Plätzchenteller und Eulalia mit Krümeln am Schnabel. Sie hebt schmunzelnd eine Augenbraue, Eulalia schaut ganz unschuldig weg.
+**21 · Ertappt!** (≈ 7 s)
+🎥 Der Weihnachtsmann greift nach einem Plätzchen, doch der Teller ist leer. Er dreht sich langsam um: Eulalia sitzt auf der Sessellehne, Krümel am Schnabel, und schaut ganz unschuldig an die Decke. Der Weihnachtsmann schüttelt schmunzelnd den Kopf.
 
 **22 · Das Lächeln** (≈ 8 s)
 🎥 Großaufnahme Weihnachtsmann: warme Augen, Lachfältchen, er legt die Hand aufs Herz.
@@ -188,12 +190,12 @@ Fast ohne Worte, getragen von großer, zauberhafter Musik.*
 ### AKT 3: Der Weihnachtsstern erlischt (3:00 – 3:55)
 
 **23 · Alarm!** (≈ 6 s)
-🎥 Plötzlich flackern alle Lichter. Eine große Glocke läutet. Wichtel lassen vor Schreck ihr Werkzeug fallen, Flocke verschüttet fast den Kakao.
+🎥 Plötzlich flackern alle Lichter. Eine große Glocke läutet. Wichtel lassen vor Schreck ihr Werkzeug fallen, Flocke fällt fast vom Hocker.
 🔊 Musik bricht ab, Glocke, aufgeregtes Gemurmel.
 🎅 *„Doch plötzlich … läuteten alle Glocken am Nordpol.“*
 
 **24 · Der dunkle Stern** (≈ 8 s)
-🎥 Der Weihnachtsmann eilt mit Laterne durch den Schnee zum Stall. Drinnen der prächtige rote Schlitten, die Rentiere schnauben unruhig. Vorne am Schlitten hängt eine große Sternenlaterne, aber sie ist **dunkel**. Funkel drückt sich ängstlich ins Stroh.
+🎥 Der Weihnachtsmann eilt mit Laterne durch den Schnee zum Stall. Drinnen der prächtige rote Schlitten, die Rentiere schnauben unruhig. Vorne am Schlitten hängt eine große Sternenlaterne, aber sie ist **dunkel**. Funkel lässt traurig den Kopf hängen, seine rote Nase leuchtet nur noch schwach.
 🎅 *„Der Weihnachtsstern an meinem Schlitten war erloschen! Ohne ihn finde ich an Heiligabend kein einziges Kind.“*
 
 **25 · Ratlos** (≈ 7 s)
@@ -208,7 +210,7 @@ Fast ohne Worte, getragen von großer, zauberhafter Musik.*
 🎅 *„[NACHRICHT]“*
 
 **28 · Der Stern leuchtet!** (≈ 8 s)
-🎥 Der Stern erwacht und leuchtet heller als je zuvor. Warmes, goldenes Licht flutet den ganzen Stall. Die Wichtel jubeln und werfen ihre Mützen hoch, Flocke macht einen Freudensprung. Funkel steht auf und hebt mutig den Kopf.
+🎥 Der Stern erwacht und leuchtet heller als je zuvor. Warmes, goldenes Licht flutet den ganzen Stall. Die Wichtel jubeln und werfen ihre Mützen hoch, Flocke macht einen Freudensprung. Funkel hebt stolz den Kopf, seine rote Nase leuchtet wieder hell.
 🔊 Musik setzt groß und feierlich wieder ein.
 🎅 *„Und schau nur! Er leuchtete so hell wie noch nie. Wegen dir, {name}!“*
 
@@ -238,7 +240,7 @@ Fast ohne Worte, getragen von großer, zauberhafter Musik.*
 🖼️ Auf dem Anhänger in Schreibschrift: **Für {name}**
 
 **33 · Funkel darf nach vorn** (≈ 10 s)
-🎥 Wichtel spannen die Rentiere an. Der Weihnachtsmann führt den kleinen Funkel ganz nach vorne, direkt unter den leuchtenden Stern, und gibt ihm eine Karotte. Funkel knabbert und strahlt vor Stolz.
+🎥 Wichtel spannen die Rentiere vor den Schlitten. Der Weihnachtsmann führt Funkel ganz nach vorne, direkt unter den leuchtenden Stern, und gibt ihm eine Karotte. Funkel knabbert und schnaubt stolz.
 🎅 *„[EMPFEHLUNG]“*
 
 ---
@@ -246,7 +248,7 @@ Fast ohne Worte, getragen von großer, zauberhafter Musik.*
 ### FINALE: Der Flug (4:35 – 5:10)
 
 **34 · Abschied am Schlitten** (≈ 10 s)
-🎥 Die Weihnachtsfrau bindet dem Weihnachtsmann einen dicken roten Schal um und reicht ihm eine Plätzchendose. Er steigt in den Schlitten, der Stern leuchtet vorne. Er dreht sich zur Kamera und winkt.
+🎥 Flocke reicht dem Weihnachtsmann eine Plätzchendose (Eulalia schaut sehnsüchtig hinterher). Er steigt in den Schlitten, der Stern leuchtet vorne, Funkel scharrt ungeduldig mit dem Huf. Er dreht sich zur Kamera und winkt.
 🎅 *„So, {name}, jetzt muss ich los, die Wichtel warten schon. Ich wünsche dir und deiner Familie ein wunderschönes Weihnachtsfest!“*
 🔊 *(Platz für ein echtes „Ho, ho, ho!“, sobald es eine Tondatei gibt.)*
 
@@ -278,12 +280,12 @@ Fast ohne Worte, getragen von großer, zauberhafter Musik.*
 
 ## Herstellung mit Higgsfield (Meta Muse Video 2.0)
 
-**Warum Muse Video 2.0:** sehr realistische Bilder, Clips von 4 bis 30 Sekunden, und es kann sich an **Referenzbildern** orientieren. Das ist wichtig, damit der Weihnachtsmann, Flocke, Eulalia und Funkel in jeder Szene gleich aussehen.
+**Warum Muse Video 2.0:** sehr realistische Bilder, Clips von 4 bis 30 Sekunden, und es kann sich an **Referenzbildern** orientieren. Das ist wichtig, damit der Weihnachtsmann, Flocke, Eulalia, Funkel und der Schlitten in jeder Szene gleich aussehen.
 
 **Reihenfolge:**
 
 1. **Referenzbilder erstellen** (ca. 1 Credit pro Bild). Du suchst jeweils die schönste Variante aus.
-   - **Figuren:** Weihnachtsmann, Flocke, Eulalia, Funkel, Weihnachtsfrau
+   - **Figuren:** Weihnachtsmann, Flocke, Eulalia, Funkel
    - **Orte:** Dorf, Werkstatt-Halle, Stube mit Kamin, Stall
    - **Dinge:** goldenes Buch, Schlitten mit Sternenlaterne (dunkel und leuchtend)
 2. **Probeszene:** eine einzige Szene als Video (z. B. Nr. 9, der Weihnachtsmann im Sessel), damit du Qualität und Kosten siehst.
@@ -323,5 +325,5 @@ Die Nummer ist die Auftrags-ID bei Higgsfield.
 | Flocke (Wichtel) | `393f658a-a3de-40c5-9ddb-aa65af89cfee` | echtes Kind im Wichtelkostüm, rote Locken, roter Filzhut mit Glöckchen, grüne Tunika, roter Schal |
 | Eulalia (sitzend) | `4511f43d-2504-4d5d-95a3-d90782ee8766` | auf dem verschneiten Fensterbrett, frecher Blick |
 | Eulalia (fliegend) | `fdaa90d9-8598-41be-a39d-3163bc67a21f` | fliegt mit dem Brief durchs Nordlicht |
-| Funkel (schüchtern) | `3bba2ab2-22ca-4f69-a18b-97f64caced24` | im Stall im Stroh, rotes Geschirr mit Glöckchen |
-| Funkel (stolz) | `8f9fa067-626e-44e8-bbcb-7589f31f95e4` | draußen im Schnee vor dem Dorf, Kopf erhoben |
+| Goldenes Buch (aufgeschlagen) | `d6e5cab2-4a78-4215-bfe4-22e0b799fd72` | von oben, leerer ovaler Goldrahmen fürs Kinderfoto |
+| Goldenes Buch (geschlossen) | `219c3812-6687-4772-8fb6-64fcc21fb781` | Goldeinband mit Edelstein-Stern und Schließe |
