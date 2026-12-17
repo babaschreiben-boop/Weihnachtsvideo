@@ -321,3 +321,7 @@ Die Nummer ist die Auftrags-ID bei Higgsfield.
 |---|---|---|
 | Weihnachtsmann | `2891a84e-0533-4f9f-9f31-0d8ccaefe728` | im Sessel am Kamin, wärmstes Licht, Mund ganz vom Bart verdeckt |
 | Flocke (Wichtel) | `393f658a-a3de-40c5-9ddb-aa65af89cfee` | echtes Kind im Wichtelkostüm, rote Locken, roter Filzhut mit Glöckchen, grüne Tunika, roter Schal |
+| Eulalia (sitzend) | `4511f43d-2504-4d5d-95a3-d90782ee8766` | auf dem verschneiten Fensterbrett, frecher Blick |
+| Eulalia (fliegend) | `fdaa90d9-8598-41be-a39d-3163bc67a21f` | fliegt mit dem Brief durchs Nordlicht |
+| Funkel (schüchtern) | `3bba2ab2-22ca-4f69-a18b-97f64caced24` | im Stall im Stroh, rotes Geschirr mit Glöckchen |
+| Funkel (stolz) | `8f9fa067-626e-44e8-bbcb-7589f31f95e4` | draußen im Schnee vor dem Dorf, Kopf erhoben |
