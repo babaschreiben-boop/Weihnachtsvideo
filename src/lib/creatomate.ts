@@ -76,13 +76,36 @@ function abZeit(el: El, ab: number, szenenDauer: number, blende = 1): El {
 }
 
 /** Foto als Polaroid (weißer Rahmen, Schatten, leicht schräg) */
-function polaroid(foto: string, x: number, y: number, breite: number, hoehe: number, drehung: number): El {
+const STERN = "M 50 0 L 61.2 34.5 L 97.6 34.5 L 68.2 55.9 L 79.4 90.5 L 50 69.1 L 20.6 90.5 L 31.8 55.9 L 2.4 34.5 L 38.8 34.5 Z";
+
+/**
+ * Festlicher Bilderrahmen: Goldrahmen mit dunkelrotem Samt-Passepartout,
+ * warmem Goldschimmer und einem kleinen goldenen Stern oben.
+ * x/y/breite/hoehe in % des Bildes.
+ */
+function goldrahmen(foto: string, x: number, y: number, breite: number, hoehe: number, drehung: number): El {
+  const w = (breite / 100) * videoBreite;
+  const h = (hoehe / 100) * videoHoehe;
+  // Ein Rand von d Pixeln rundum, als Prozent der Rahmenbreite/-höhe
+  const innen = (d: number) => ({ x: "50%", y: "50%", width: prozent(((w - 2 * d) / w) * 100), height: prozent(((h - 2 * d) / h) * 100) });
+  const e = Math.min(w, h) / 100; // 1 % der kürzeren Seite in Pixeln
+  const stern = Math.max(22, e * 16);
   return {
     type: "composition", x: prozent(x), y: prozent(y), width: prozent(breite), height: prozent(hoehe), z_rotation: drehung,
-    shadow_color: "rgba(0,0,0,0.55)", shadow_blur: "2 vmin", shadow_x: "0.5 vmin", shadow_y: "0.8 vmin",
+    shadow_color: "rgba(255,190,80,0.45)", shadow_blur: "3 vmin",
     elements: [
-      { type: "shape", track: 1, path: VOLL, fill_color: "#fbfaf5", x: "50%", y: "50%", width: "100%", height: "100%" },
-      { type: "image", track: 2, source: foto, fit: "cover", x: "50%", y: "43%", width: "86%", height: "74%" },
+      { type: "shape", track: 1, path: VOLL, fill_color: "#7a5a1c", ...innen(0) },
+      { type: "shape", track: 2, path: VOLL, fill_color: "#d8b04a", ...innen(e * 1.2) },
+      { type: "shape", track: 3, path: VOLL, fill_color: "#f3dc8e", ...innen(e * 3.2) },
+      { type: "shape", track: 4, path: VOLL, fill_color: "#a87c26", ...innen(e * 4.2) },
+      { type: "shape", track: 5, path: VOLL, fill_color: "#5c0b12", ...innen(e * 5.2) },
+      { type: "shape", track: 6, path: VOLL, fill_color: "#e2c06a", ...innen(e * 10.2) },
+      { type: "image", track: 7, source: foto, fit: "cover", ...innen(e * 10.8) },
+      {
+        type: "shape", track: 8, path: STERN, fill_color: "#f6d77a", stroke_color: "#8a6420", stroke_width: "0.25 vmin",
+        x: "50%", y: prozent(((e * 2.6) / h) * 100), width: prozent((stern / w) * 100), height: prozent((stern / h) * 100),
+        shadow_color: "rgba(255,210,120,0.8)", shadow_blur: "1.5 vmin",
+      },
     ],
   };
 }
@@ -133,7 +156,7 @@ function einblendungen(e: Einblendung, fotos: Partial<Record<string, string>>, k
       return el;
     }
     case "brief-foto":
-      return fotos.besteller ? [abZeit(polaroid(fotos.besteller, 70, 48, 14, 31, 4), ab, dauer)] : [];
+      return fotos.besteller ? [abZeit(goldrahmen(fotos.besteller, 70, 48, 14, 31, 4), ab, dauer)] : [];
     case "rahmen-foto":
       return fotos.familie
         ? [abZeit({ type: "image", source: fotos.familie, fit: "cover", x: "50.6%", y: "41.2%", width: "22.4%", height: "50.6%" }, ab, dauer, 1.2)]
@@ -147,7 +170,7 @@ function einblendungen(e: Einblendung, fotos: Partial<Record<string, string>>, k
           }, ab, dauer, 1.5)]
         : [];
     case "werkbank-foto":
-      return fotos.brief ? [abZeit(polaroid(fotos.brief, 50, 50, 24, 52, -3), ab, dauer)] : [];
+      return fotos.brief ? [abZeit(goldrahmen(fotos.brief, 50, 50, 24, 52, -3), ab, dauer)] : [];
     case "anhaenger":
       return [abZeit(schrift(`Für ${kind.vorname}`, 50.2, 62, 30, 15, "Dancing Script", 8.5, "#7a1616"), standbildAb + 0.4, dauer, 1.2)];
     case "abspann":
@@ -256,15 +279,20 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
   const kompositionen: El[] = geplant.map((g, i) => {
     const { szene, start, dauer, clipDauer } = g;
     const clip = clipVon(szene.nr);
-    const verlaengerung = r2(dauer - clipDauer);
-    const elemente: El[] = [
-      { type: "video", track: 1, source: filmAdresse(clip.datei, clip.quelle), fit: "cover", time: 0, duration: r2(Math.min(dauer, clipDauer)), volume: "0%" },
-    ];
+    // Ist die Szene länger als der Clip (weil der Weihnachtsmann noch spricht), läuft der Clip
+    // in Zeitlupe (bis halbe Geschwindigkeit) – so steht das Bild nicht still. Erst wenn selbst
+    // das nicht reicht, bleibt am Ende das letzte Bild stehen.
+    const tempo = Math.max(50, Math.min(100, Math.floor((clipDauer / dauer) * 100)));
+    const laufzeit = r2(clipDauer * (100 / tempo));
+    const verlaengerung = r2(dauer - laufzeit);
+    const video: El = { type: "video", track: 1, source: filmAdresse(clip.datei, clip.quelle), fit: "cover", time: 0, duration: r2(Math.min(dauer, laufzeit)), volume: "0%" };
+    if (tempo < 100) video.speed = tempo;
+    const elemente: El[] = [video];
 
     // Verlängerung: das letzte Bild bleibt stehen. Ohne Einblendung wird dabei ganz langsam herangezoomt.
-    let standbildAb = clipDauer;
+    let standbildAb = laufzeit;
     if (verlaengerung > 0.05) {
-      standbildAb = r2(clipDauer - 0.08);
+      standbildAb = r2(laufzeit - 0.08 * (100 / tempo));
       const laenge = r2(dauer - standbildAb);
       const zoom = szene.einblendung ? 0 : Math.min(8, laenge * 1.2);
       const standbild: El = {
@@ -323,7 +351,7 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
       const weiter = b < tonEnde - 0.1;
       const stuecke = tonStuecke(sprechZeiten, a, b - a);
       stuecke.forEach((st, n) => {
-        const ueber = 0.4;
+        const ueber = 1.2; // sanft leiser/lauter werden, nie abrupt
         const von = n === 0 ? 0 : Math.max(0, st.von - ueber / 2);
         const bis = n === stuecke.length - 1 ? b - a : Math.min(b - a, st.bis + ueber / 2);
         if (bis - von < 0.1) return;
@@ -373,19 +401,19 @@ function tonStuecke(sprechZeiten: (readonly [number, number])[], start: number, 
   for (const [a, b] of [...sprechZeiten].sort((x, y) => x[0] - y[0])) {
     if (b < start || a > ende) continue;
     const letzter = bereiche[bereiche.length - 1];
-    if (letzter && a - letzter[1] < 1.5) letzter[1] = Math.max(letzter[1], b);
+    if (letzter && a - letzter[1] < 3) letzter[1] = Math.max(letzter[1], b);
     else bereiche.push([a, b]);
   }
   const stuecke: { von: number; bis: number; wert: string }[] = [];
   let t = 0;
   for (const [a, b] of bereiche) {
-    const von = Math.max(0, a - start - 0.2);
-    const bis = Math.min(dauer, b - start + 0.2);
-    if (von - t > 0.6) stuecke.push({ von: t, bis: von, wert: clipLautstaerke.normal });
+    const von = Math.max(0, a - start - 0.9);
+    const bis = Math.min(dauer, b - start + 0.5);
+    if (von - t > 1.5) stuecke.push({ von: t, bis: von, wert: clipLautstaerke.normal });
     stuecke.push({ von: !stuecke.length ? 0 : von - t > 0.6 ? von : t, bis, wert: clipLautstaerke.unterStimme });
     t = bis;
   }
-  if (dauer - t > 0.6 || !stuecke.length) stuecke.push({ von: stuecke.length ? t : 0, bis: dauer, wert: clipLautstaerke.normal });
+  if (dauer - t > 1.5 || !stuecke.length) stuecke.push({ von: stuecke.length ? t : 0, bis: dauer, wert: clipLautstaerke.normal });
   else stuecke[stuecke.length - 1].bis = dauer;
   return stuecke.map((s) => ({ ...s, von: r2(s.von), bis: r2(s.bis) }));
 }

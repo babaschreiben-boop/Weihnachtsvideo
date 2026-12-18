@@ -151,7 +151,7 @@ export const tonDatei = (nr: string) => `szene-${nr}-ton.mp3`;
 /** Lautstärke des Originaltons der Clips (Musik und Geräusche) */
 export const clipLautstaerke = {
   normal: "70%",
-  unterStimme: "22%", // leiser, solange der Weihnachtsmann spricht
+  unterStimme: "32%", // leiser, solange der Weihnachtsmann spricht
 };
 
 /** Pausen rund um die Sätze (Sekunden) */
