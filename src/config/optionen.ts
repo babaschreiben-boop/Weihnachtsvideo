@@ -87,27 +87,37 @@ export const bestellerOptionen: Option[] = [
 /* ---------- Lieblingsbeschäftigung ---------- */
 
 export const lieblingsbeschaeftigungOptionen: Option[] = [
-  { id: "malen", label: "Malen und Basteln", text: "Darin steht, dass du ganz wunderbar malen und basteln kannst. Meine Wichtel bewundern deine Kunstwerke!" },
+  { id: "malen", label: "Malen", text: "Darin steht, dass du ganz wunderbar malen kannst. Meine Wichtel bewundern deine Bilder!" },
+  { id: "basteln", label: "Basteln", text: "Darin steht, dass du ganz wunderbar basteln kannst. Meine Wichtel bewundern deine Kunstwerke!" },
   { id: "lego", label: "Bauen mit Bausteinen", text: "Darin steht, dass du die tollsten Sachen mit Bausteinen baust. Vielleicht kannst du meinen Wichteln mal etwas zeigen?" },
   { id: "fussball", label: "Fußball spielen", text: "Darin steht, dass du so gerne Fußball spielst. Sogar meine Rentiere haben schon von deinen Toren gehört!" },
   { id: "lesen", label: "Bücher lesen und vorlesen lassen", text: "Darin steht, dass du Bücher und Geschichten über alles liebst. Das freut mich sehr, ich lese nämlich auch so gern." },
   { id: "draussen", label: "Draußen spielen und toben", text: "Darin steht, dass du am liebsten draußen spielst und tobst. Frische Luft ist das Beste, das sagen meine Rentiere auch." },
   { id: "tiere", label: "Tiere", text: "Darin steht, dass du Tiere ganz besonders lieb hast. Meine Rentiere lassen dich herzlich grüßen!" },
-  { id: "musik", label: "Musik, Singen und Tanzen", text: "Darin steht, dass du so gerne singst und tanzt. Hier am Nordpol tanzen die Wichtel auch jeden Abend." },
-  { id: "rollenspiel", label: "Puppen, Figuren und Rollenspiele", text: "Darin steht, dass du dir die schönsten Geschichten mit deinen Spielfiguren ausdenkst. So viel Fantasie!" },
-  { id: "fahrrad", label: "Fahrrad, Roller oder Laufrad fahren", text: "Darin steht, dass du schon richtig gut Fahrrad und Roller fährst. Fast so schnell wie mein Schlitten!" },
-  { id: "kochen", label: "Backen und Kochen", text: "Darin steht, dass du so gerne in der Küche hilfst und backst. Vielleicht backst du mir ja ein paar Plätzchen?" },
+  { id: "musik", label: "Musik machen", text: "Darin steht, dass du so gerne Musik machst. Hier am Nordpol spielen die Wichtel auch jeden Abend Musik." },
+  { id: "singen", label: "Singen", text: "Darin steht, dass du so gerne singst. Hier am Nordpol singen die Wichtel auch jeden Abend." },
+  { id: "tanzen", label: "Tanzen", text: "Darin steht, dass du so gerne tanzt. Hier am Nordpol tanzen die Wichtel auch jeden Abend." },
+  { id: "puppen", label: "Mit Puppen spielen", text: "Darin steht, dass du dir die schönsten Geschichten mit deinen Puppen ausdenkst. So viel Fantasie!" },
+  { id: "rollenspiel", label: "Mit Spielfiguren spielen", text: "Darin steht, dass du dir die schönsten Geschichten mit deinen Spielfiguren ausdenkst. So viel Fantasie!" },
+  { id: "fahrrad", label: "Fahrrad fahren", text: "Darin steht, dass du schon richtig gut Fahrrad fährst. Fast so schnell wie mein Schlitten!" },
+  { id: "roller", label: "Roller fahren", text: "Darin steht, dass du schon richtig gut Roller fährst. Fast so schnell wie mein Schlitten!" },
+  { id: "laufrad", label: "Laufrad fahren", text: "Darin steht, dass du schon richtig gut Laufrad fährst. Fast so schnell wie mein Schlitten!" },
+  { id: "backen", label: "Backen", text: "Darin steht, dass du so gerne in der Küche hilfst und backst. Vielleicht backst du mir ja ein paar Plätzchen?" },
+  { id: "kochen", label: "Kochen", text: "Darin steht, dass du so gerne in der Küche hilfst und kochst. Meine Wichtel hätten auch gern so einen Koch!" },
 ];
 
 /* ---------- Lob ---------- */
 
 export const lobOptionen: Option[] = [
   { id: "aufraeumen", label: "Räumt schön auf", text: "Ich habe gehört, dass du dein Zimmer schön aufräumst. Das finde ich ganz große Klasse!" },
+  { id: "bruder", label: "Hilft dem Bruder", text: "Ich habe gehört, dass du deinem Bruder so lieb hilfst. Darauf bin ich sehr stolz." },
+  { id: "schwester", label: "Hilft der Schwester", text: "Ich habe gehört, dass du deiner Schwester so lieb hilfst. Darauf bin ich sehr stolz." },
   { id: "geschwister", label: "Hilft den Geschwistern", text: "Ich habe gehört, dass du deinen Geschwistern so lieb hilfst. Darauf bin ich sehr stolz." },
   { id: "zahnarzt", label: "War mutig beim Zahnarzt", text: "Ich habe gehört, dass du beim Zahnarzt ganz besonders mutig warst. Alle Achtung!" },
   { id: "teilen", label: "Teilt gerne", text: "Ich habe gehört, dass du gerne mit anderen teilst. Das ist etwas ganz Wertvolles." },
   { id: "helfen", label: "Hilft im Haushalt", text: "Ich habe gehört, dass du zu Hause fleißig mithilfst. So ein toller Helfer ist Gold wert!" },
-  { id: "schule", label: "Gibt sich in Kita oder Schule viel Mühe", text: "Ich habe gehört, dass du dir in der Kita und in der Schule ganz viel Mühe gibst. Weiter so!" },
+  { id: "kita", label: "Gibt sich in der Kita viel Mühe", text: "Ich habe gehört, dass du dir in der Kita ganz viel Mühe gibst. Weiter so!" },
+  { id: "schule", label: "Gibt sich in der Schule viel Mühe", text: "Ich habe gehört, dass du dir in der Schule ganz viel Mühe gibst. Weiter so!" },
   { id: "freundlich", label: "Ist freundlich zu anderen", text: "Ich habe gehört, dass du immer freundlich und lieb zu anderen bist. Das macht die Welt ein bisschen schöner." },
   { id: "zaehne", label: "Putzt fleißig die Zähne", text: "Ich habe gehört, dass du jeden Tag fleißig deine Zähne putzt. Da strahlt ja dein Lächeln bis zum Nordpol!" },
   { id: "schlafen", label: "Geht gut ins Bett", text: "Ich habe gehört, dass du abends ganz brav ins Bett gehst. Das ist prima, denn im Schlaf wächst man." },
@@ -131,9 +141,11 @@ export const bemerkungOptionen: Option[] = [
 export const herzenswunschOptionen: Option[] = [
   { id: "ueberraschung", label: "Keine Angabe (Überraschung)", text: "Was unter dem Baum liegt, verrate ich dir natürlich noch nicht. Das bleibt eine Überraschung!" },
   { id: "kuscheltier", label: "Ein Kuscheltier", text: "Ich weiß auch, dass du dir ein Kuscheltier wünschst. Meine Wichtel geben sich ganz viel Mühe." },
-  { id: "fahrrad", label: "Ein Fahrrad oder Roller", text: "Ich weiß auch, dass du dir ein Fahrrad oder einen Roller wünschst. Mal sehen, ob das auf meinen Schlitten passt!" },
+  { id: "fahrrad", label: "Ein Fahrrad", text: "Ich weiß auch, dass du dir ein Fahrrad wünschst. Mal sehen, ob das auf meinen Schlitten passt!" },
+  { id: "roller", label: "Ein Roller", text: "Ich weiß auch, dass du dir einen Roller wünschst. Mal sehen, ob der auf meinen Schlitten passt!" },
   { id: "bausteine", label: "Bausteine", text: "Ich weiß auch, dass du dir Bausteine wünschst. Meine Wichtel sortieren schon fleißig." },
-  { id: "puppe", label: "Eine Puppe oder Spielfiguren", text: "Ich weiß auch, dass du dir eine Puppe oder Spielfiguren wünschst. Ich schaue mal, was ich tun kann." },
+  { id: "puppe", label: "Eine Puppe", text: "Ich weiß auch, dass du dir eine Puppe wünschst. Ich schaue mal, was ich tun kann." },
+  { id: "spielfiguren", label: "Spielfiguren", text: "Ich weiß auch, dass du dir Spielfiguren wünschst. Ich schaue mal, was ich tun kann." },
   { id: "buch", label: "Ein Buch", text: "Ich weiß auch, dass du dir ein schönes Buch wünschst. Das ist ein wunderbarer Wunsch." },
   { id: "spiel", label: "Ein Spiel", text: "Ich weiß auch, dass du dir ein Spiel wünschst. Das spielt ihr dann bestimmt alle zusammen." },
   { id: "malsachen", label: "Malsachen", text: "Ich weiß auch, dass du dir neue Malsachen wünschst. Damit malst du bestimmt die schönsten Bilder." },
@@ -155,6 +167,8 @@ export const empfehlungOptionen: Option[] = [
   { id: "zuhoeren", label: "Gut zuhören", text: "Und für das neue Jahr habe ich einen Tipp für dich: Hör immer gut zu, wenn dir jemand etwas erklärt." },
   { id: "gemuese", label: "Mehr Gemüse essen", text: "Und für das neue Jahr habe ich einen Tipp für dich: Iss schön dein Gemüse. Meine Rentiere lieben Karotten!" },
   { id: "aufraeumen", label: "Öfter aufräumen", text: "Und für das neue Jahr habe ich einen Tipp für dich: Räum dein Zimmer öfter auf, dann findest du alles viel schneller." },
+  { id: "bruder", label: "Lieb zum Bruder sein", text: "Und für das neue Jahr habe ich einen Tipp für dich: Sei immer lieb zu deinem Bruder." },
+  { id: "schwester", label: "Lieb zur Schwester sein", text: "Und für das neue Jahr habe ich einen Tipp für dich: Sei immer lieb zu deiner Schwester." },
   { id: "geschwister", label: "Lieb zu den Geschwistern sein", text: "Und für das neue Jahr habe ich einen Tipp für dich: Sei immer lieb zu deinen Geschwistern." },
   { id: "schlafen", label: "Früh schlafen gehen", text: "Und für das neue Jahr habe ich einen Tipp für dich: Geh abends früh ins Bett, dann hast du viel Kraft zum Spielen." },
   { id: "zaehne", label: "Zähne putzen", text: "Und für das neue Jahr habe ich einen Tipp für dich: Putz deine Zähne jeden Morgen und jeden Abend." },
@@ -166,9 +180,14 @@ export const empfehlungOptionen: Option[] = [
 
 export const familienfotoOptionen: Option[] = [
   { id: "familie", label: "Die ganze Familie", text: "Und hier sehe ich deine ganze Familie. Was für eine schöne Familie!" },
+  { id: "bruder", label: "Bruder", text: "Und hier sehe ich deinen Bruder. Ihr seid ein tolles Team!" },
+  { id: "schwester", label: "Schwester", text: "Und hier sehe ich deine Schwester. Ihr seid ein tolles Team!" },
   { id: "geschwister", label: "Geschwister", text: "Und hier sehe ich deine Geschwister. Ihr seid ein tolles Team!" },
-  { id: "grosseltern", label: "Oma und/oder Opa", text: "Und hier sehe ich deine Großeltern. Die haben dich bestimmt ganz doll lieb." },
-  { id: "freund", label: "Beste Freundin / bester Freund", text: "Und hier sehe ich deinen besten Freund oder deine beste Freundin. Echte Freunde sind ein großes Geschenk." },
+  { id: "oma", label: "Oma", text: "Und hier sehe ich deine Oma. Die hat dich bestimmt ganz doll lieb." },
+  { id: "opa", label: "Opa", text: "Und hier sehe ich deinen Opa. Der hat dich bestimmt ganz doll lieb." },
+  { id: "grosseltern", label: "Oma und Opa", text: "Und hier sehe ich deine Großeltern. Die haben dich bestimmt ganz doll lieb." },
+  { id: "freund", label: "Bester Freund", text: "Und hier sehe ich deinen besten Freund. Echte Freunde sind ein großes Geschenk." },
+  { id: "freundin", label: "Beste Freundin", text: "Und hier sehe ich deine beste Freundin. Echte Freundinnen sind ein großes Geschenk." },
   { id: "haustier", label: "Haustier", text: "Und hier sehe ich dein Haustier. Wie süß! Grüß es schön von meinen Rentieren." },
 ];
 
