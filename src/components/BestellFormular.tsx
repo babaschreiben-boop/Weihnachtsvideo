@@ -50,8 +50,32 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
   const [fotos, setFotos] = useState<FotoState>({});
   const [fehler, setFehler] = useState<Record<string, string>>({});
   const [ladeFoto, setLadeFoto] = useState<FotoFeld | null>(null);
+  const [ziehFeld, setZiehFeld] = useState<FotoFeld | null>(null);
   const [sendet, setSendet] = useState(false);
   const [serverFehler, setServerFehler] = useState("");
+
+  // Ein Foto, das neben ein Feld fallen gelassen wird, soll nicht die Seite verlassen
+  useEffect(() => {
+    const abfangen = (e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); };
+    window.addEventListener("dragover", abfangen);
+    window.addEventListener("drop", abfangen);
+    return () => { window.removeEventListener("dragover", abfangen); window.removeEventListener("drop", abfangen); };
+  }, []);
+
+  // Drag and Drop: Foto vom Computer direkt auf ein Feld ziehen
+  function ziehen(feld: FotoFeld) {
+    return {
+      onDragOver: (e: React.DragEvent) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; if (ziehFeld !== feld) setZiehFeld(feld); },
+      onDragLeave: (e: React.DragEvent) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setZiehFeld(null); },
+      onDrop: (e: React.DragEvent) => {
+        e.preventDefault();
+        setZiehFeld(null);
+        const datei = Array.from(e.dataTransfer.files).find((d) => d.type.startsWith("image/") || /\.(jpe?g|png|heic|heif|webp)$/i.test(d.name));
+        if (datei) waehleFoto(feld, datei);
+        else if (e.dataTransfer.files.length) setFehler((f) => ({ ...f, [`foto_${feld}`]: "Das ist kein Bild. Bitte zieh ein Foto (JPG oder PNG) hierher." }));
+      },
+    };
+  }
 
   // Kommt jemand mit "Zurück" von der Bezahlseite, Knopf wieder freigeben
   useEffect(() => {
@@ -217,16 +241,17 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
               <div className="feld foto-feld" key={feld}>
                 <span className="foto-titel">{titel} {!pflicht && <span className="optional">(optional)</span>}</span>
                 {foto ? (
-                  <div className="foto-vorschau">
+                  <div className={`foto-vorschau${ziehFeld === feld ? " zieht" : ""}`} {...ziehen(feld)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={foto.vorschau} alt={titel} />
                     <button type="button" className="knopf-klein" onClick={() => entferneFoto(feld)}>Entfernen</button>
                   </div>
                 ) : (
-                  <label className="foto-upload">
+                  <label className={`foto-upload${ziehFeld === feld ? " zieht" : ""}`} {...ziehen(feld)}>
                     <input type="file" accept="image/*" onChange={(e) => waehleFoto(feld, e.target.files?.[0])} />
                     <Symbol name={ladeFoto === feld ? "laden" : "kamera"} groesse={30} className="foto-symbol" />
-                    <span>{ladeFoto === feld ? "Wird geladen…" : pflicht ? "Foto auswählen" : "Foto auswählen oder leer lassen"}</span>
+                    <span>{ladeFoto === feld ? "Wird geladen…" : ziehFeld === feld ? "Hier loslassen" : pflicht ? "Foto auswählen" : "Foto auswählen oder leer lassen"}</span>
+                    {ziehFeld !== feld && ladeFoto !== feld && <span className="zieh-hinweis">oder hierher ziehen</span>}
                   </label>
                 )}
                 <p className="hinweis">{hinweis}</p>
