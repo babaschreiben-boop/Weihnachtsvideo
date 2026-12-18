@@ -15,6 +15,7 @@ import {
   bestellerOptionen,
   bestellerSatz,
   empfehlungOptionen,
+  erzaehlung,
   familienfotoOptionen,
   fotoTexte,
   herzenswunschOptionen,
@@ -27,10 +28,10 @@ export type FotoFeld = "kind" | "brief" | "besteller" | "familie" | "zuhause";
 
 export const fotoFelder: { feld: FotoFeld; titel: string; hinweis: string; pflicht: boolean }[] = [
   { feld: "kind", titel: "Foto des Kindes", hinweis: "Erscheint im goldenen Buch. Am besten ein gut beleuchtetes Porträt.", pflicht: true },
-  { feld: "brief", titel: "Brief, Geschenk oder Überraschung", hinweis: "Zum Beispiel der Wunschzettel, ein gemaltes Bild oder ein Geschenk.", pflicht: false },
+  { feld: "brief", titel: "Brief, Geschenk oder Überraschung", hinweis: "Zum Beispiel der Wunschzettel oder ein gemaltes Bild. Liegt im Film auf der Werkbank des Weihnachtsmanns.", pflicht: false },
   { feld: "besteller", titel: "Foto von dir (der bestellenden Person)", hinweis: "Der Weihnachtsmann zeigt, von wem der Brief kommt.", pflicht: false },
-  { feld: "familie", titel: "Nahestehende Person oder Familie", hinweis: "Zum Beispiel die Familie, Geschwister, Großeltern oder das Haustier.", pflicht: false },
-  { feld: "zuhause", titel: "Haus, Wohnung oder Umgebung", hinweis: "Der Weihnachtsmann weiß, wo er an Heiligabend hin muss.", pflicht: false },
+  { feld: "familie", titel: "Nahestehende Person oder Familie", hinweis: "Zum Beispiel die Familie, Geschwister, Großeltern oder das Haustier. Steht im Film als Bild auf dem Kaminsims.", pflicht: false },
+  { feld: "zuhause", titel: "Haus, Wohnung oder Umgebung", hinweis: "Erscheint im leuchtenden Weihnachtsstern: So weiß der Weihnachtsmann, wo er an Heiligabend hin muss.", pflicht: false },
 ];
 
 export type Angaben = {
@@ -112,9 +113,9 @@ export function pruefeAngaben(a: Partial<Angaben>, fotos: Partial<Record<FotoFel
 export type Szene = { id: string; text: string; sprechText: string; foto?: FotoFeld };
 
 /**
- * Baut den Text des Weihnachtsmanns als Liste von Szenen.
- * Später wird jede Szene von der KI-Stimme gesprochen und im Video
- * mit dem passenden Bild gezeigt.
+ * Baut den Text des Weihnachtsmanns als Liste von Sätzen, in der Reihenfolge des Films.
+ * Jeder Satz wird von der KI-Stimme gesprochen und im Film zur passenden Szene
+ * abgespielt (welche Szene: src/config/film.ts).
  */
 export function baueSkript(a: Partial<Angaben>, fotos: Partial<Record<FotoFeld, boolean>>): Szene[] {
   const name = (a.vorname ?? "").trim() || "…";
@@ -123,21 +124,37 @@ export function baueSkript(a: Partial<Angaben>, fotos: Partial<Record<FotoFeld, 
   const add = (id: string, text: string | undefined, foto?: FotoFeld) => {
     if (text) szenen.push({ id, text: text.replaceAll("{name}", name), sprechText: text.replaceAll("{name}", sprechName), foto });
   };
+  const text = (optionen: Option[], id: unknown) => finde(optionen, String(id ?? ""))?.text;
 
+  // Prolog
+  add("es-war-einmal", erzaehlung.esWarEinmal);
+  add("werkstatt", erzaehlung.werkstatt);
   add("begruessung", begruessung);
-  if (a.alter) add("alter", alterSatz.replace("{alter}", alterInWorten(Number(a.alter))), "kind");
+  // Akt 1: Der Brief
+  add("eule", erzaehlung.eule);
   const besteller = finde(bestellerOptionen, a.besteller ?? "");
   if (besteller) add("besteller", bestellerSatz.replace("{besteller}", besteller.text));
   if (fotos.besteller) add("besteller-foto", fotoTexte.besteller, "besteller");
-  add("lieblingsbeschaeftigung", finde(lieblingsbeschaeftigungOptionen, a.lieblingsbeschaeftigung ?? "")?.text);
-  add("lob", finde(lobOptionen, a.lob ?? "")?.text);
-  if (fotos.brief) add("brief", fotoTexte.brief, "brief");
-  add("bemerkung", finde(bemerkungOptionen, a.bemerkung ?? "")?.text);
-  if (fotos.familie) add("familie", finde(familienfotoOptionen, a.familienfoto ?? "")?.text, "familie");
-  add("herzenswunsch", finde(herzenswunschOptionen, a.herzenswunsch ?? "")?.text);
-  add("nachricht", finde(nachrichtOptionen, a.nachricht ?? "")?.text);
-  add("empfehlung", finde(empfehlungOptionen, a.empfehlung ?? "")?.text);
+  add("buch", erzaehlung.buch);
+  if (a.alter) add("alter", alterSatz.replace("{alter}", alterInWorten(Number(a.alter))), "kind");
+  // Akt 2: Was im Brief steht
+  add("lieblingsbeschaeftigung", text(lieblingsbeschaeftigungOptionen, a.lieblingsbeschaeftigung));
+  const lob = text(lobOptionen, a.lob);
+  if (lob) add("lob", `${lob} ${erzaehlung.sternGold}`);
+  if (fotos.familie) add("familie", text(familienfotoOptionen, a.familienfoto), "familie");
+  add("bemerkung", text(bemerkungOptionen, a.bemerkung));
+  // Akt 3: Der Weihnachtsstern
+  add("alarm", erzaehlung.alarm);
+  add("stern-aus", erzaehlung.sternAus);
+  add("idee", erzaehlung.idee);
+  add("nachricht", text(nachrichtOptionen, a.nachricht));
+  add("stern-an", erzaehlung.sternAn);
   if (fotos.zuhause) add("zuhause", fotoTexte.zuhause, "zuhause");
+  else add("zuhause", fotoTexte.zuhauseOhneFoto);
+  // Akt 4 und Finale
+  add("herzenswunsch", text(herzenswunschOptionen, a.herzenswunsch));
+  if (fotos.brief) add("brief", fotoTexte.brief, "brief");
+  add("empfehlung", text(empfehlungOptionen, a.empfehlung));
   add("abschied", abschied);
 
   return szenen;

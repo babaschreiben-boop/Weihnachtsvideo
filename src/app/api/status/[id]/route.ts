@@ -4,6 +4,9 @@ import { VIDEO_BUCKET, supabase, supabaseEingerichtet } from "@/lib/supabase";
 import { holeBestellungMitStatus } from "@/lib/videoauftrag";
 import { geschwisterTage } from "@/config/preise";
 
+/** Stimme für den ganzen Film erzeugen kann etwas dauern */
+export const maxDuration = 300;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {

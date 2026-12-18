@@ -21,19 +21,37 @@ export type Option = { id: string; label: string; text: string };
 
 /* ---------- Feste Texte (immer im Video) ---------- */
 
+/*
+ * Der Film erzählt die Geschichte „{name} und der Weihnachtsstern“.
+ * Die Erzählsätze unten gehören fest zu bestimmten Filmszenen (siehe
+ * src/config/film.ts). Du kannst sie umformulieren, sie sollten aber
+ * ungefähr gleich lang bleiben, damit sie zu den Bildern passen.
+ */
+
 /* Das "Ho, ho, ho" kommt als echte Tondatei, siehe src/config/toene.ts */
+export const erzaehlung = {
+  esWarEinmal: "Es war einmal, ganz weit oben im Norden, dort, wo der Schnee niemals schmilzt.",
+  werkstatt: "Dort steht meine Werkstatt. Und hier wohne ich.",
+  eule: "Vor ein paar Tagen, in einer stürmischen Nacht, flog eine Schneeeule zu mir. Sie hatte einen Brief dabei.",
+  buch: "Dann habe ich mein goldenes Buch aufgeschlagen. Darin steht jedes Kind auf der ganzen Welt.",
+  sternGold: "Dafür bekommst du einen goldenen Stern in mein Buch.",
+  alarm: "Doch plötzlich läuteten alle Glocken am Nordpol.",
+  sternAus: "Der Weihnachtsstern an meinem Schlitten war erloschen! Ohne ihn finde ich an Heiligabend kein einziges Kind.",
+  idee: "Da zupfte mich Flocke, mein kleinster Wichtel, am Mantel. Und mir fiel es wieder ein: Der Weihnachtsstern leuchtet nur, wenn er etwas ganz Wunderbares hört. Etwas über ein ganz besonderes Kind.",
+  sternAn: "Und schau nur! Er leuchtete so hell wie noch nie. Wegen dir, {name}!",
+};
+
 export const begruessung =
-  "Hallo {name}! Hier spricht der Weihnachtsmann, direkt vom Nordpol.";
+  "Hallo {name}! Hier spricht der Weihnachtsmann, direkt vom Nordpol. Ich möchte dir heute eine Geschichte erzählen. Eine ganz besondere, denn sie handelt von dir.";
 
 /** {alter} wird durch das Alter in Worten ersetzt, z. B. "fünf Jahre". */
-export const alterSatz =
-  "Ich habe in meinem goldenen Buch nachgeschaut: Du bist jetzt schon {alter} alt. Wie schnell die Zeit vergeht!";
+export const alterSatz = "Und da bist du ja, {name}! Du bist jetzt schon {alter} alt. Wie schnell die Zeit vergeht!";
 
 /** {besteller} wird durch den Text der Auswahl "Wer bestellt das Video?" ersetzt. */
-export const bestellerSatz = "Und stell dir vor: Ich habe einen Brief {besteller} bekommen.";
+export const bestellerSatz = "Und stell dir vor: Es war ein Brief {besteller}.";
 
 export const abschied =
-  "So, {name}, jetzt muss ich aber zurück in meine Werkstatt, die Wichtel warten schon. Ich wünsche dir und deiner Familie ein wunderschönes Weihnachtsfest!";
+  "So, {name}, jetzt muss ich los, die Wichtel warten schon. Ich wünsche dir und deiner Familie ein wunderschönes Weihnachtsfest!";
 
 /* ---------- Alter ---------- */
 
@@ -50,7 +68,7 @@ export function alterInWorten(alter: number): string {
 }
 
 /* ---------- Wer bestellt das Video? ---------- */
-/* Der text wird in den Satz "Ich habe einen Brief ___ bekommen." eingesetzt. */
+/* Der text wird in den Satz "Es war ein Brief ___." eingesetzt. */
 
 export const bestellerOptionen: Option[] = [
   { id: "mama", label: "Mama", text: "von deiner Mama" },
@@ -158,9 +176,11 @@ export const familienfotoOptionen: Option[] = [
 /* Werden nur gesprochen, wenn das jeweilige Foto hochgeladen wurde. */
 
 export const fotoTexte = {
-  brief: "Schau mal, das hier liegt auf meinem Schreibtisch. Das kenne ich doch!",
+  brief: "Schau mal, das hier liegt auf meiner Werkbank. Das kenne ich doch!",
   besteller: "Und hier ist ein Bild von der Person, die mir den Brief über dich geschrieben hat.",
-  zuhause: "Und das hier ist dein Zuhause. Da komme ich an Heiligabend vorbei. Ich kenne den Weg genau!",
+  zuhause: "Und das hier ist dein Zuhause. Der Stern zeigt mir schon den Weg. Da komme ich an Heiligabend vorbei!",
+  /** wird gesprochen, wenn KEIN Foto vom Zuhause hochgeladen wurde */
+  zuhauseOhneFoto: "Der Stern zeigt mir schon den Weg zu dir nach Hause!",
 };
 
 /* ---------- Anhören-Knopf neben dem Namen ---------- */

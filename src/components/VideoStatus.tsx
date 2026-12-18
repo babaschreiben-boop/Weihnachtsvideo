@@ -142,7 +142,7 @@ export default function VideoStatus({ id, abgebrochen = false }: { id: string; a
             ? `Fast geschafft! Die Wichtel packen das Video für ${stand.vorname} ein…`
             : `Die Wichtel schneiden gerade das Video für ${stand.vorname} zusammen…`}
       </p>
-      <p className="hinweis">Das dauert meist ein bis drei Minuten.</p>
+      <p className="hinweis">Das dauert meist fünf bis zehn Minuten. Du bekommst auch eine E-Mail, sobald der Film fertig ist.</p>
       <div className="lade-balken" aria-hidden><span /></div>
       <p className="hinweis">Du kannst diese Seite offen lassen, sie aktualisiert sich von selbst. Wir schicken dir den Link außerdem per E-Mail.</p>
     </section>

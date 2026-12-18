@@ -16,6 +16,9 @@ import { erstelleVideoauftrag, ermittlePreis, produziereVideo } from "@/lib/vide
 import { erstelleBezahlseite, stripeEingerichtet } from "@/lib/stripe";
 import { supabase } from "@/lib/supabase";
 
+/** Stimme für den ganzen Film erzeugen kann etwas dauern */
+export const maxDuration = 300;
+
 const MAX_FOTO_BYTES = 5 * 1024 * 1024;
 
 function istBild(bytes: Uint8Array) {

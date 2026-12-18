@@ -160,7 +160,7 @@ export async function produziereVideo(id: string) {
     for (const feld of b.fotos) fotoUrls[feld] = await signierterLink(FOTO_BUCKET, `${id}/${feld}.jpg`);
 
     // 3. Video in Auftrag geben
-    const render = await starteRender(baueRenderScript(szenen, fotoUrls, b.vorname), id, webhookAdresse());
+    const render = await starteRender(baueRenderScript(szenen, fotoUrls, { vorname: b.vorname, alter: Number(b.angaben?.alter) || undefined }), id, webhookAdresse());
     await db.from("bestellungen").update({ status: "in_arbeit", render_id: render.id }).eq("id", id);
     console.log(`🎬 Video für ${b.vorname} wird erstellt (Creatomate-Render ${render.id})`);
   } catch (e) {

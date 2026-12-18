@@ -97,8 +97,8 @@ ca. 140 Hörproben (mit dem Modell Turbo/Flash oft doppelt so viele). Derselbe N
 4. In Supabase siehst du die Bestellung unter **„Table Editor“ → „bestellungen“** und die Fotos unter **„Storage“ → „fotos“**.
 5. In Creatomate siehst du alle Videos unter **„Renders“** bzw. „Projects“ → „Renders“.
 
-Solange noch keine echten Weihnachtsmann-Clips eingetragen sind, zeigt das Video einen grünen Platzhalter
-mit Untertiteln. Die Clips trägst du später in `src/config/video.ts` ein.
+Damit das Video den echten Film zeigt, müssen die Filmszenen einmal hochgeladen sein
+(siehe „Schritt 6: Der Film“ weiter unten).
 
 ## Schritt 3: Stimme, goldenes Buch, Musik
 
@@ -115,7 +115,8 @@ on conflict (id) do nothing;
 - `audio` (privat): die gesprochenen Texte – enthalten den Namen des Kindes.
 - `vorlagen` (öffentlich): deine Musik und später die Weihnachtsmann-Clips. **Nie Kundendaten hineinlegen!**
 
-**Hintergrundmusik eintragen:**
+**Hintergrundmusik:** Wird für den Film nicht mehr gebraucht. Die Filmszenen haben ihre eigene Musik
+und Geräusche. Nur falls du doch eine zusätzliche Musik willst:
 1. Lizenzfreie Musik suchen, z. B. https://pixabay.com/music/ → Suche „christmas“ oder „christmas calm“.
    Ruhige Instrumentalstücke ohne Gesang passen am besten unter die Stimme.
 2. MP3 herunterladen.
@@ -126,8 +127,8 @@ on conflict (id) do nothing;
 **Weitere Einstellungen** in `src/config/video.ts`: Lautstärke der Musik, Pausen zwischen den Sätzen,
 Untertitel an/aus.
 
-**ElevenLabs-Verbrauch:** Ein ganzes Video hat ca. 800–1.200 Zeichen.
-Kostenloser Tarif ≈ 10 Videos/Monat, Starter ≈ 30 Videos, Creator ≈ 100 Videos.
+**ElevenLabs-Verbrauch:** Ein ganzes Video (der Film mit Erzählung) hat ca. 1.800–2.200 Zeichen.
+Kostenloser Tarif ≈ 5 Videos/Monat, Starter ≈ 15 Videos, Creator ≈ 50 Videos, Pro ≈ 250 Videos.
 Wie viel ein Video verbraucht hat, steht nach jeder Bestellung im Terminal (🎙️).
 
 ## Schritt 4: E-Mail und automatisches Löschen
@@ -259,3 +260,38 @@ Der Knopf öffnet das Formular mit dem Geschwisterpreis (30 Tage lang gültig).
 ### G. Echte Zahlungen (erst ganz am Ende)
 Bevor du live gehst: Impressum, Datenschutz, **AGB** und **Widerrufsbelehrung** mit deinen echten Angaben füllen (am besten prüfen lassen).
 Dann in Stripe den Testmodus ausschalten, Konto vollständig verifizieren (Bankkonto, Ausweis), den **Live**-Schlüssel `sk_live_...` und einen **Live**-Webhook anlegen und beide in Vercel ersetzen.
+
+## Schritt 6: Der Film „{name} und der Weihnachtsstern“
+
+Jedes Video ist jetzt der ca. 5-minütige Weihnachtsfilm. Bei jeder Bestellung werden automatisch
+die Stimme des Weihnachtsmanns, der Name, das Alter und die Fotos an die richtigen Stellen gesetzt.
+
+| Was | Wo im Film |
+|---|---|
+| Name | als Filmtitel über dem Dorf, im goldenen Buch, auf dem Geschenkanhänger, im Abspann |
+| Foto des Kindes + Alter | im goldenen Buch (ovaler Rahmen) |
+| Foto der bestellenden Person | als Sofortbild neben dem Brief |
+| Familienfoto | im Bilderrahmen auf dem Kaminsims (Szene fehlt ohne Foto) |
+| Foto vom Zuhause | im leuchtenden Weihnachtsstern (ohne Foto: andere Szene) |
+| Brief/Geschenk-Foto | als Sofortbild auf der Werkbank (Szene fehlt ohne Foto) |
+
+**Einmalig: Filmszenen hochladen** (auf deinem Mac, im Terminal im Projektordner):
+```
+git pull
+npm run film-hochladen
+```
+Das lädt alle 40 Szenen (zusammen ca. 400 MB) von Higgsfield und legt sie in Supabase unter
+**Storage → vorlagen → film**. Dauert je nach Internet 5–15 Minuten. Am Ende steht „🎉 Fertig!“.
+Bricht es ab, einfach den Befehl noch einmal starten: Schon hochgeladene Szenen werden übersprungen.
+
+**Testen:** Danach wie gewohnt eine Testbestellung machen (lokal oder online). Nach ca. 5–10 Minuten
+ist der Film fertig.
+
+**Ändern:**
+- Erzählsätze des Weihnachtsmanns: `src/config/optionen.ts` (Bereich `erzaehlung`)
+- Reihenfolge, Übergänge, welcher Satz zu welcher Szene gehört: `src/config/film.ts`
+- Lautstärke des Originaltons unter der Stimme: `src/config/film.ts` → `clipLautstaerke`
+
+**Bildqualität:** Creatomate liefert im Test-/kleinen Tarif nur eine verkleinerte Fassung (480×270).
+Für die volle HD-Qualität (1280×720) brauchst du einen bezahlten Creatomate-Tarif.
+Ein Film ist ca. 5 Minuten lang. Prüfe im Creatomate-Tarif, wie viele Minuten pro Monat enthalten sind.

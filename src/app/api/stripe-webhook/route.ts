@@ -7,6 +7,9 @@ import type Stripe from "stripe";
 import { stripe, stripeEingerichtet } from "@/lib/stripe";
 import { bestaetigeZahlung } from "@/lib/videoauftrag";
 
+/** Stimme für den ganzen Film erzeugen kann etwas dauern */
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
   const geheimnis = process.env.STRIPE_WEBHOOK_SECRET?.trim();
   if (!stripeEingerichtet() || !geheimnis) {
