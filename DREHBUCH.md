@@ -370,6 +370,17 @@ Probeszene (Szene 9, Muse Video 2.0, 8 s, 8 Credits): Job `0935220f-5161-4898-9e
 | 28 Der Stern leuchtet! | `bfd4fbf9-12a8-4fb7-916c-5a2a08b18a8c` | ✅ fertig |
 | 29 Lichtkugel fürs Hausfoto (Kamera fest) | `2a522e28-0d5a-449e-8ae8-12fce563d55c` | ✅ fertig |
 | 29b Ersatz ohne Hausfoto: Kleinstadt im Sternenlicht | `5b591015-c8d4-44cf-9f75-88d48db50f31` | ✅ fertig |
+| 30 Werkstatt (Herzenswunsch) | `5b0b6b01-6162-4a7b-bf43-50dfcc7435be` | ✅ fertig |
+| 31 Werkbank von oben (Kamera fest) | `cbdb589f-758e-423d-ac0b-ff3f36029dfc` | ✅ fertig |
+| 32 Flocke schreibt (leerer Anhänger am Ende) | `497a567a-f48f-498c-b7d7-0ff75b2cef5a` | ✅ fertig |
+| 33 Funkel darf nach vorn | `16eaca66-48d2-47b6-9699-ad78f56cb5ed` | ✅ fertig |
+| 34 Abschied am Schlitten | `67773459-a076-464d-85d0-40a7907e7dd7` | ✅ fertig |
+| 35 Abflug | `fd0a60ac-49aa-4b23-93c2-7a594c08d8c6` | ✅ fertig |
+| 36 Vor dem Mond | `90f87be9-5706-48c5-9b52-240a6c1f2bf0` | ✅ fertig |
+| 37 Abspann-Himmel (Kamera fest) | `56c6bdea-206d-43d9-a26a-d3faa3cf4d3c` | ✅ fertig |
+| 38 Flocke im Sack | `d22dc7f8-4a9d-4185-a559-d605e710321c` | ✅ fertig |
+
+**Alle 38 Szenen sind fertig.** Rohschnitt ohne Stimme, Musik und Fotos: etwa 4 Minuten 47 Sekunden.
 
 **Tipp aus Akt 1:** Mit den Eulen-Vorlagebildern blockiert der Higgsfield-Filter fälschlich die Szene („nsfw“).
 Die Eule deshalb nur per Text beschreiben. Bei Flocke immer „live-action, real child actor, not animated“ dazuschreiben, sonst wird er zur Trickfigur.
