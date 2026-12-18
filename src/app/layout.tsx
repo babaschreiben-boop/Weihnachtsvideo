@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "Der Weihnachtsmann spricht dein Kind mit Namen an, lobt es und zeigt sein Foto in seinem goldenen Buch. Jetzt persönliches Weihnachtsvideo bestellen.",
 };
 
-export const viewport: Viewport = { themeColor: "#0f2a1f" };
+export const viewport: Viewport = { themeColor: "#0d1b33" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

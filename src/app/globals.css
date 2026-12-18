@@ -14,6 +14,8 @@
   --grau: #6f655c;
   --fehler: #b42318;
   --radius: 16px;
+  --nacht: #0d1b33;
+  --nacht-tief: #070f1f;
 }
 
 * { box-sizing: border-box; }
@@ -27,10 +29,13 @@ body {
   font-size: 17px;
   line-height: 1.55;
   color: var(--tinte);
+  /* Nachthimmel am Nordpol wie im Film: tiefes Blau, oben ein Hauch Polarlicht */
   background:
-    radial-gradient(ellipse at top, rgba(212, 175, 55, 0.18), transparent 60%),
-    linear-gradient(180deg, var(--tannengruen) 0%, #0a1f16 100%);
-  background-attachment: fixed;
+    radial-gradient(ellipse 90% 50% at 70% 0%, rgba(80, 200, 160, 0.16), transparent 70%),
+    radial-gradient(ellipse at 20% 10%, rgba(212, 175, 55, 0.12), transparent 60%),
+    linear-gradient(180deg, var(--nacht) 0%, var(--nacht-tief) 100%);
+  background-color: var(--nacht-tief);
+  background-repeat: no-repeat;
 }
 
 h1, h2, legend { font-family: var(--schrift-titel), Georgia, serif; }
@@ -359,3 +364,108 @@ input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow
 .wackeln { animation: wackeln 1.8s ease-in-out infinite; display: inline-block; }
 @keyframes wackeln { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .lade-balken span, .wackeln { animation: none; } }
+
+/* ============================================================
+   Startseite im Look des Films
+   ============================================================ */
+
+/* Großes Titelbild: das verschneite Dorf unter dem Polarlicht */
+.held {
+  position: relative;
+  margin: -24px calc(50% - 50vw) 8px;
+  padding: 56px 20px 48px;
+  min-height: min(82vh, 640px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+  color: var(--creme);
+  background:
+    linear-gradient(180deg, rgba(7, 15, 31, 0.15) 0%, rgba(7, 15, 31, 0.35) 45%, var(--nacht) 100%),
+    url("/film/dorf.webp") center 30% / cover no-repeat;
+}
+.held-inhalt { max-width: 680px; }
+.held h1 { margin: 0 0 14px; line-height: 1.05; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+.held-name {
+  display: block;
+  font-size: clamp(2.6rem, 10vw, 4.4rem);
+  font-style: italic;
+  background: linear-gradient(180deg, #fff3c4, var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.held-titel { display: block; font-size: clamp(1.4rem, 5vw, 2.1rem); color: var(--gold-hell); font-weight: 400; }
+.held .kopf-text { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7); }
+.schnell-abzeichen {
+  display: inline-block;
+  margin: 18px 0 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(155, 28, 36, 0.9);
+  border: 1px solid var(--gold);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+.held-knoepfe { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+.held-knopf { display: inline-block; width: auto; padding-left: 28px; padding-right: 28px; text-decoration: none; }
+.knopf-hell {
+  display: inline-block;
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-hell);
+  color: var(--gold-hell);
+  text-decoration: none;
+  font-weight: 600;
+  background: rgba(7, 15, 31, 0.45);
+}
+.knopf-hell:hover { background: rgba(212, 175, 55, 0.18); }
+
+/* Abschnitte */
+.abschnitt { margin: 44px 0 8px; }
+.abschnitt-titel {
+  text-align: center;
+  color: var(--gold-hell);
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  margin: 0 0 8px;
+}
+.abschnitt-text { text-align: center; color: rgba(251, 246, 234, 0.85); margin: 0 auto 18px; max-width: 560px; }
+.bestellen { margin-top: 48px; scroll-margin-top: 12px; }
+.bestellen .abschnitt-titel { margin-bottom: 18px; }
+#beispiel { scroll-margin-top: 12px; }
+
+/* Goldener Bildrahmen wie im Film */
+.moment img, .figur img, .beispiel-video {
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 0 1px #7a5a1c, 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(212, 175, 55, 0.18);
+}
+
+.momente { display: grid; gap: 18px; margin-top: 18px; }
+.moment { margin: 0; color: var(--creme); }
+.moment img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; display: block; }
+.moment figcaption { padding: 10px 4px 0; display: grid; gap: 2px; }
+.moment strong { font-family: var(--schrift-titel), Georgia, serif; color: var(--gold-hell); font-size: 1.15rem; }
+.moment span { color: rgba(251, 246, 234, 0.85); font-size: 0.95rem; }
+
+.figuren { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.figur {
+  background: linear-gradient(180deg, rgba(155, 28, 36, 0.28), rgba(13, 27, 51, 0.6));
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 14px;
+  padding: 10px 10px 14px;
+  color: var(--creme);
+  text-align: center;
+}
+.figur img { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 50%; display: block; margin: 4px auto 10px; max-width: 170px; }
+.figur h3 { font-family: var(--schrift-titel), Georgia, serif; color: var(--gold-hell); margin: 0 0 4px; font-size: 1.15rem; }
+.figur p { margin: 0; font-size: 0.88rem; color: rgba(251, 246, 234, 0.85); line-height: 1.4; }
+
+.beispiel-video { border-radius: 14px; overflow: hidden; background: #000; margin: 8px 0 22px; }
+.beispiel-video video { display: block; width: 100%; aspect-ratio: 16 / 9; }
+
+@media (min-width: 640px) {
+  .momente { grid-template-columns: repeat(3, 1fr); }
+  .figuren { grid-template-columns: repeat(4, 1fr); }
+}

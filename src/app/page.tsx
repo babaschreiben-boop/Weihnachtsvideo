@@ -3,6 +3,7 @@ import { euro, preisCent, streichpreisCent } from "@/config/preise";
 import { stripeEingerichtet } from "@/lib/stripe";
 import { supabaseEingerichtet } from "@/lib/supabase";
 import { ermittlePreis } from "@/lib/videoauftrag";
+import { beispielVideo, fertigIn, figuren, momente } from "@/config/website";
 
 export default async function Startseite({ searchParams }: { searchParams: Promise<{ geschwister?: string }> }) {
   const { geschwister } = await searchParams;
@@ -15,34 +16,82 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <header className="kopf">
-        <p className="kopf-zeile">✨ Direkt vom Nordpol ✨</p>
-        <h1>Eine persönliche Videobotschaft vom Weihnachtsmann</h1>
-        <p className="kopf-text">
-          Der Weihnachtsmann spricht dein Kind beim Namen an, lobt es für das, was es dieses Jahr
-          geschafft hat, und zeigt sein Foto in seinem goldenen Buch.
-        </p>
+      <header className="held">
+        <div className="held-inhalt">
+          <p className="kopf-zeile">✨ Post vom Nordpol ✨</p>
+          <h1>
+            <span className="held-name">Dein Kind</span>
+            <span className="held-titel">und der Weihnachtsstern</span>
+          </h1>
+          <p className="kopf-text">
+            Ein 5-minütiger Weihnachtsfilm, in dem dein Kind die Hauptrolle spielt: Der Weihnachtsmann
+            spricht es beim Namen an, lobt es und zeigt sein Foto in seinem goldenen Buch.
+          </p>
+          <p className="schnell-abzeichen">⏱️ In {fertigIn} fertig – direkt per E-Mail</p>
+          {preis.preisCent !== null && (
+            <p className="kopf-preis">
+              {streichpreisCent && streichpreisCent > preis.preisCent && <s>{euro(streichpreisCent)}</s>}{" "}
+              <strong>nur {euro(preis.preisCent)}</strong>
+              {preis.geschwisterVon && <span className="preis-geschwister"> 🎁 Geschwisterpreis</span>}
+            </p>
+          )}
+          <div className="held-knoepfe">
+            <a className="knopf-haupt held-knopf" href="#bestellen">Jetzt Video gestalten</a>
+            {beispielVideo.url && <a className="knopf-hell" href="#beispiel">▶ Beispiel ansehen</a>}
+          </div>
+        </div>
       </header>
 
       <section className="schritte" aria-label="So funktioniert es">
         <div><span>📝</span><strong>Formular ausfüllen</strong><small>in etwa 3 Minuten</small></div>
-        <div><span>🎬</span><strong>Video wird erstellt</strong><small>ganz automatisch</small></div>
+        <div><span>🎬</span><strong>Film wird erstellt</strong><small>in {fertigIn}</small></div>
         <div><span>💌</span><strong>Link per E-Mail</strong><small>anschauen &amp; herunterladen</small></div>
       </section>
 
-      {preis.preisCent !== null && (
-        <p className="kopf-preis">
-          {streichpreisCent && streichpreisCent > preis.preisCent && <s>{euro(streichpreisCent)}</s>}{" "}
-          <strong>nur {euro(preis.preisCent)}</strong>
-          {preis.geschwisterVon && <span className="preis-geschwister"> 🎁 Geschwisterpreis</span>}
+      <section className="abschnitt" aria-labelledby="momente-titel">
+        <h2 id="momente-titel" className="abschnitt-titel">Das erlebt dein Kind im Film</h2>
+        <div className="momente">
+          {momente.map((m) => (
+            <figure key={m.titel} className="moment">
+              <img src={m.bild} alt="" loading="lazy" width={900} height={506} />
+              <figcaption><strong>{m.titel}</strong><span>{m.text}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="abschnitt" aria-labelledby="figuren-titel">
+        <h2 id="figuren-titel" className="abschnitt-titel">Die Helden vom Nordpol</h2>
+        <p className="abschnitt-text">Diese Freunde begleiten dein Kind durch die Geschichte.</p>
+        <div className="figuren">
+          {figuren.map((f) => (
+            <article key={f.name} className="figur">
+              <img src={f.bild} alt={f.name} loading="lazy" width={900} height={506} />
+              <h3>{f.name}</h3>
+              <p>{f.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="bestellen" className="bestellen" aria-label="Video bestellen">
+        <h2 className="abschnitt-titel">Jetzt den Film für dein Kind gestalten</h2>
+        <BestellFormular preisCent={preis.preisCent} geschwisterVon={preis.geschwisterVon} />
+        <p className="datenschutz-kurz">
+          🔒 Deine Fotos werden nur für dieses Video verwendet und nach 30 Tagen automatisch gelöscht.
         </p>
+      </section>
+
+      {beispielVideo.url && (
+        <section id="beispiel" className="abschnitt" aria-labelledby="beispiel-titel">
+          <h2 id="beispiel-titel" className="abschnitt-titel">So sieht der fertige Film aus</h2>
+          <p className="abschnitt-text">Ein Beispiel für {beispielVideo.name}. Dein Film wird genauso – nur mit dem Namen, den Fotos und den Worten für dein Kind.</p>
+          <div className="beispiel-video">
+            <video src={beispielVideo.url} poster={beispielVideo.vorschaubild} controls preload="none" playsInline />
+          </div>
+          <p className="zentriert"><a className="knopf-haupt held-knopf" href="#bestellen">Jetzt Video gestalten</a></p>
+        </section>
       )}
-
-      <BestellFormular preisCent={preis.preisCent} geschwisterVon={preis.geschwisterVon} />
-
-      <p className="datenschutz-kurz">
-        🔒 Deine Fotos werden nur für dieses Video verwendet und nach 30 Tagen automatisch gelöscht.
-      </p>
     </>
   );
 }
