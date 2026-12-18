@@ -203,6 +203,11 @@ async function sendeEmailFallsNoetig(b: BestellungZeile) {
  * Wird von Webhook, Statusseite und Wartung aufgerufen – die "kopiere"-Sperre sorgt dafür,
  * dass das nur einmal passiert, auch wenn mehrere gleichzeitig fragen.
  */
+/** Hat Supabase die Datei abgelehnt, weil sie zu groß ist? */
+function zuGross(error: { message?: string; statusCode?: string | number }) {
+  return String(error.statusCode) === "413" || /maximum allowed size|too large|payload/i.test(error.message ?? "");
+}
+
 async function schliesseAb(bestellungId: string, videoUrl: string) {
   const db = supabase();
   const { data: gesperrt } = await db
@@ -217,6 +222,15 @@ async function schliesseAb(bestellungId: string, videoUrl: string) {
     const video = await antwort.arrayBuffer();
     const pfad = `${bestellungId}.mp4`;
     const { error } = await db.storage.from(VIDEO_BUCKET).upload(pfad, video, { contentType: "video/mp4", upsert: true });
+    if (error && (zuGross(error) || video.byteLength > 50 * 1024 * 1024)) {
+      // Der kostenlose Supabase-Tarif nimmt nur Dateien bis 50 MB an. Statt ewig zu warten,
+      // bekommen die Eltern den Film direkt aus dem Creatomate-Speicher.
+      await db.from("bestellungen").update({ status: "fertig", video_pfad: null, video_url: videoUrl }).eq("id", bestellungId);
+      console.warn(`⚠️  Video für ${b.vorname} ist ${(video.byteLength / 1024 / 1024).toFixed(1)} MB – zu groß für Supabase, Link direkt von Creatomate.`);
+      await loescheOrdner(AUDIO_BUCKET, bestellungId).catch(() => {});
+      await sendeEmailFallsNoetig(b);
+      return;
+    }
     if (error) throw new Error(`Video-Upload fehlgeschlagen: ${error.message}`);
 
     await db.from("bestellungen").update({ status: "fertig", video_pfad: pfad, video_url: null }).eq("id", bestellungId);
