@@ -194,12 +194,15 @@ Fast ohne Worte, getragen von großer, zauberhafter Musik.*
 🔊 Musik bricht ab, Glocke, aufgeregtes Gemurmel.
 🎅 *„Doch plötzlich … läuteten alle Glocken am Nordpol.“*
 
+**24a · Der Stern geht aus** (≈ 6 s)
+🎥 Nahaufnahme: Die goldene Sternenlaterne am Schlitten flackert sanft wie eine Kerze im Wind und erlischt langsam. Ein paar letzte Funken rieseln herab. *(Zeigt, warum alle besorgt sind.)*
+
 **24 · Der dunkle Stern** (≈ 8 s)
 🎥 Der Weihnachtsmann eilt mit Laterne durch den Schnee zum Stall. Drinnen der prächtige rote Schlitten, die Rentiere schnauben unruhig. Vorne am Schlitten hängt eine große Sternenlaterne, aber sie ist **dunkel**. Funkel lässt traurig den Kopf hängen, seine rote Nase leuchtet nur noch schwach.
 🎅 *„Der Weihnachtsstern an meinem Schlitten war erloschen! Ohne ihn finde ich an Heiligabend kein einziges Kind.“*
 
 **25 · Ratlos** (≈ 7 s)
-🎥 Der Weihnachtsmann kniet vor der dunklen Laterne, die Wichtel stehen besorgt im Halbkreis. Er seufzt und lässt die Schultern hängen.
+🎥 Der Weihnachtsmann steht ruhig neben dem Schlitten, schaut nachdenklich auf den dunklen Stern und streicht sich grübelnd über den Bart. Die Wichtel schauen neugierig, einer kratzt sich am Kopf. *(Nachdenklich, nicht traurig, damit kleine Kinder sich nicht sorgen.)*
 
 **26 · Flockes Idee** (≈ 9 s)
 🎥 Flocke zupft den Weihnachtsmann am Mantel und deutet aufgeregt auf das goldene Buch unter seinem Arm. Der Weihnachtsmann schaut ihn an, dann das Buch, und seine Augen beginnen zu leuchten.
@@ -364,7 +367,8 @@ Probeszene (Szene 9, Muse Video 2.0, 8 s, 8 Credits): Job `0935220f-5161-4898-9e
 | 22 Das Lächeln | `dffd9981-1605-4a6c-9b24-0e9ddcb672a5` | ✅ fertig |
 | 23 Alarm! | `73b6c2e1-9c35-4d41-af5e-852ba7761c63` | ✅ fertig |
 | 24 Der dunkle Stern | `a0a47f5f-8280-4365-b6e2-942d4e79cb83` | ✅ fertig |
-| 25 Ratlos | `7da7f4b2-0f23-4870-8549-5e5267480db4` | ✅ fertig |
+| 24a Der Stern geht aus | `4cf9ce36-a037-4e2d-827d-691ba9ea179f` | ✅ fertig |
+| 25 Ratlos (stehend, nachdenklich) | `c877a05e-41c9-445b-9757-d895f7faf0f4` | ✅ fertig |
 | 26 Flockes Idee | `2c1ec4ae-fb6a-402b-9acc-d3fa95a6adf5` | ✅ fertig |
 | 27 Die Worte (Stern bleibt dunkel) | `478b4d32-41ce-492e-94d2-ddbb5d8faa87` | ✅ fertig |
 | 28 Der Stern leuchtet! | `bfd4fbf9-12a8-4fb7-916c-5a2a08b18a8c` | ✅ fertig |
@@ -380,8 +384,27 @@ Probeszene (Szene 9, Muse Video 2.0, 8 s, 8 Credits): Job `0935220f-5161-4898-9e
 | 37 Abspann-Himmel (Kamera fest) | `56c6bdea-206d-43d9-a26a-d3faa3cf4d3c` | ✅ fertig |
 | 38 Flocke im Sack | `d22dc7f8-4a9d-4185-a559-d605e710321c` | ✅ fertig |
 
-**Alle 38 Szenen sind fertig.** Rohschnitt ohne Stimme, Musik und Fotos: etwa 4 Minuten 47 Sekunden.
+**Alle Szenen sind fertig.** Reihenfolge in Akt 3: 23 → 24a → 24 → 25 → 26 … Rohschnitt ohne Stimme, Musik und Fotos: etwa 4 Minuten 47 Sekunden.
 
 **Tipp aus Akt 1:** Mit den Eulen-Vorlagebildern blockiert der Higgsfield-Filter fälschlich die Szene („nsfw“).
 Die Eule deshalb nur per Text beschreiben. Bei Flocke immer „live-action, real child actor, not animated“ dazuschreiben, sonst wird er zur Trickfigur.
 Blockierte Versuche kosten keine Credits.
+
+## Filmmusik (ElevenLabs Music über Higgsfield, ohne Gesang)
+
+Ein eigenes Stück pro Akt. Es beginnt mit dem Akt und wird am Aktende ausgeblendet. Unter der Stimme läuft es leiser.
+
+| Akt | Stimmung | Higgsfield-ID |
+|---|---|---|
+| Prolog | Glöckchen, dann großes, zauberhaftes Orchester | `ad101a46-5184-4620-8329-038231b5aa9c` |
+| Akt 1 | verspielt, tollpatschig (Flocke) | `e18b9742-ea8c-494d-9859-23f51c7f97b3` |
+| Akt 2 | warm, gemütlich am Kamin | `a9c5a25f-9f70-4424-9a39-322886fafeff` |
+| Akt 3 | sanft-geheimnisvoll, dann triumphal (Stern leuchtet) | `b3255a35-0700-4885-907e-3d074dda66a3` |
+| Akt 4 + Finale | fröhlich, dann großer Flug, sanftes Ende | `e8aefd81-1143-44e1-9413-2665931cd496` |
+
+## Übergänge
+
+- Innerhalb eines Akts: weiche Überblendung (1 Sekunde)
+- Zwischen den Akten: kurz durch Schwarz abblenden (1,4 Sekunden)
+- Witz-Momente (Plätzchenklau, „Ertappt!“, Alarm): schneller Schnitt
+- Anfang aus Schwarz einblenden, Ende in Schwarz ausblenden; die Szene „Flocke im Sack“ kommt nach kurzem Schwarz
