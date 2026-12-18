@@ -90,12 +90,13 @@ export const film: FilmSzene[] = [
   // Erst das Dorf von weitem mit dem Titel, dann näher heran zu den Wichteln
   { nr: "07", titel: "Filmtitel", saetze: ["es-war-einmal"], einblendung: { art: "titel" } },
   // Clip 06 erst ab Sekunde 3: vorher zoomt er schnell heran und die Wichtel tauchen aus dem Nichts auf
-  { nr: "06", titel: "Das Dorf", saetze: ["werkstatt"], clipAb: 3 },
+  { nr: "06", titel: "Das Dorf", saetze: ["werkstatt"], clipAb: 2.8 },
   // Erst hier, nach dem Intro, beginnt der Weihnachtsmann zu sprechen
   { nr: "08", titel: "Hinein in die Werkstatt", saetze: ["begruessung"] },
   // Der Weihnachtsmann liest, schaut dann auf und lächelt in die Kamera (dabei spricht er nicht)
+  // Er schaut auf und stellt sich vor (dazu kommt noch die Lippenbewegung).
   // Die eigene Musik von Clip 09 ist sehr leise und kurz: stattdessen läuft die Werkstatt-Musik aus Clip 08 weiter
-  { nr: "09", titel: "Der Weihnachtsmann", sprechfreiAb: 2.5, tonVon: "08", tonAb: 3 },
+  { nr: "09", titel: "Der Weihnachtsmann", saetze: ["vorstellung"], tonVon: "08", tonAb: 3 },
 
   // ---------- AKT 1: Der Brief ----------
   { nr: "10", titel: "Eulalia im Sturm", uebergang: "schwarz", saetze: ["eule"] },

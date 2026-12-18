@@ -41,8 +41,16 @@ export const erzaehlung = {
   sternAn: "Und schau nur! Er leuchtete so hell wie noch nie. Wegen dir, {name}!",
 };
 
-export const begruessung =
-  "Hallo {name}! Hier spricht der Weihnachtsmann, direkt vom Nordpol. Ich möchte dir heute eine Geschichte erzählen. Eine ganz besondere, denn sie handelt von dir.";
+/** Kurze Begrüßung beim Flug durchs Werkstattfenster */
+export const begruessung = "Hallo {name}!";
+
+/**
+ * Danach sieht man den Weihnachtsmann im Sessel, er schaut in die Kamera und sagt diesen Satz.
+ * Achtung: Er soll später als feste Aufnahme mit Lippenbewegung kommen
+ * (siehe scripts/satz-aufnehmen.mjs) – dort steht derselbe Satz. Beide gleich halten!
+ */
+export const vorstellung =
+  "Hier spricht der Weihnachtsmann, direkt vom Nordpol. Heute erzähle ich dir eine ganz besondere Geschichte. Denn sie handelt von dir.";
 
 /** {alter} wird durch das Alter in Worten ersetzt, z. B. "fünf Jahre". */
 export const alterSatz = "Und da bist du ja, {name}! Du bist jetzt schon {alter} alt. Wie schnell die Zeit vergeht!";
