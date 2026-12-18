@@ -171,8 +171,9 @@ function einblendungen(e: Einblendung, fotos: Partial<Record<string, string>>, k
         abZeit(schrift(kind.vorname, 34, 38, 25, 16, "Great Vibes", 10, tinte), start, dauer, 1.2),
       ];
       if (kind.alter) el.push(abZeit(schrift(alterText(kind.alter), 34, 64, 22, 9, "Dancing Script", 5.5, tinte), start + 0.6, dauer, 1.2));
-      // Größer als der gemalte Rahmen im Buch: eigener goldener Ovalrahmen deckt ihn ab
-      if (fotos.kind) el.push(abZeit(goldOval(fotos.kind, 66.1, 59.8, 19.6, 44.5), start, dauer, 1.2));
+      // Größer als der gemalte Rahmen im Buch: eigener goldener Ovalrahmen deckt ihn ab.
+      // Von Anfang an da (blendet mit der Szene ein), sonst sieht man erst den gemalten Rahmen und dann einen Sprung.
+      if (fotos.kind) el.push({ ...goldOval(fotos.kind, 66.1, 59.8, 19.6, 44.5), time: 0, duration: r2(dauer) });
       return el;
     }
     case "brief-foto":
@@ -286,7 +287,7 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     // (halbe Geschwindigkeit) läuft. Spricht der Weihnachtsmann noch länger, erzählt er einfach
     // über die nächste Szene weiter, statt dass das Bild stehen bleibt.
     if (szene.halten && letztesEnde > 0) {
-      const hoechstens = Math.max(dauer, clip.zeitlupe && !szene.keineZeitlupe ? clipLaenge * 2 : clipLaenge);
+      const hoechstens = Math.max(dauer, clip.zeitlupe && !szene.keineZeitlupe ? clipLaenge * (szene.hoechstensDehnen ?? 2) : clipLaenge);
       dauer = Math.max(dauer, Math.min(hoechstens, letztesEnde + stimmeNachlauf + ausgang + schwarzAus - start));
     }
     // Ein Satz soll nie erst nach dem Ende seiner Szene beginnen
@@ -353,8 +354,9 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     .filter((g) => g.szene.uebergang === "licht")
     .map((g) => ({
       type: "shape", track: kompositionen.length + 2, path: VOLL, x: "50%", y: "50%", width: "100%", height: "100%",
-      fill_color: "#fff1c9", time: r2(Math.max(0, g.start - 0.2)), duration: 2,
-      opacity: [{ time: 0, value: "0%" }, { time: 0.7, value: "90%" }, { time: 2, value: "0%" }],
+      // Der Blitz ist voll deckend, während die beiden Clips ineinander überblenden: So sieht man den Wechsel nicht
+      fill_color: "#fff1c9", time: r2(Math.max(0, g.start - g.einblende - 0.6)), duration: r2(g.einblende + 1.8),
+      opacity: [{ time: 0, value: "0%" }, { time: 0.6, value: "100%" }, { time: r2(g.einblende + 0.75), value: "100%" }, { time: r2(g.einblende + 1.8), value: "0%" }],
     }));
 
   const elemente: El[] = [
@@ -372,7 +374,8 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     const clip = clipVon(g.szene.nr);
     // Der Ton kommt aus einer eigenen Tondatei (nicht aus dem Video). Würde er aus derselben
     // Videodatei gelesen, springt bei Creatomate das Bild mit, wenn der Ton an eine andere Stelle springt.
-    const quelle = filmAdresse(tonDatei(g.szene.nr), clip.tonQuelle);
+    const tonClip = g.szene.tonVon ? clipVon(g.szene.tonVon) : clip;
+    const quelle = filmAdresse(tonDatei(g.szene.tonVon ?? g.szene.nr), tonClip.tonQuelle);
     const letzte = i === geplant.length - 1;
     // Sanfte Musikübergänge: Der Ton einer Szene beginnt etwas vor ihrem Bild und wird lange
     // eingeblendet, während der Ton der vorigen Szene lange ausklingt. So überlagern sich beide
@@ -380,21 +383,23 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     const art = g.szene.uebergang ?? "blende";
     const vorlauf = i === 0 || art === "schwarz" ? 0 : art === "schnitt" ? 0.6 : 1.2;
     const tonStart = Math.max(0, g.start - vorlauf);
-    const nachhall = letzte ? 0 : g.schwarzAus ? 0.5 : 0.8;
+    const nachhall = letzte ? 0 : g.schwarzAus ? 1.2 : 0.8;
     let tonEnde = Math.min(gesamt, g.start + g.dauer + nachhall);
     // Kurzer Nachhall über das Clipende hinaus lohnt keinen zweiten Abschnitt
-    if (tonEnde - (tonStart + g.clipDauer) < 1.5) tonEnde = Math.min(tonEnde, tonStart + g.clipDauer);
-    const einblendTon = i === 0 ? 1.2 : vorlauf ? 2.5 : Math.max(0.6, g.einblende);
-    const ausblendTon = letzte ? 2 : g.schwarzAus ? g.schwarzAus + 0.5 : 2.5;
+    // Wie viel Ton am Stück vorhanden ist (bei fremdem Ton: dessen Länge ab tonAb)
+    const tonLaenge = g.szene.tonVon ? tonClip.dauer - (g.szene.tonAb ?? 0) : g.clipDauer;
+    if (tonEnde - (tonStart + tonLaenge) < 1.5) tonEnde = Math.min(tonEnde, tonStart + tonLaenge);
+    const einblendTon = i === 0 ? 1.2 : vorlauf ? 2.5 : 1.8;
+    const ausblendTon = letzte ? 2 : g.schwarzAus ? 2.2 : 2.5;
 
     // Abschnitte: erst der Clip von vorn, bei Verlängerung weiter mit dem Ton ab Sekunde 0.5 (überblendet)
     const kreuz = 1.5;
     let a = tonStart;
-    const clipAb = g.szene.clipAb ?? 0;
+    const clipAb = g.szene.tonVon ? (g.szene.tonAb ?? 0) : g.szene.clipAb ?? 0;
     let quelleAb = clipAb;
     let erster = true;
     while (a < tonEnde - 0.1) {
-      const b = Math.min(tonEnde, a + g.clipDauer - (quelleAb - clipAb));
+      const b = Math.min(tonEnde, a + tonLaenge - (quelleAb - clipAb));
       const weiter = b < tonEnde - 0.1;
       const stuecke = tonStuecke(sprechZeiten, a, b - a);
       stuecke.forEach((st, n) => {

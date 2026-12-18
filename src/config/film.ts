@@ -61,6 +61,12 @@ export type FilmSzene = {
   clipAb?: number;
   /** Nie in Zeitlupe abspielen (bei Verlängerung bleibt das letzte Bild stehen) */
   keineZeitlupe?: boolean;
+  /** Bei "halten": Clip höchstens um diesen Faktor verlangsamen (Standard 2 = halbe Geschwindigkeit) */
+  hoechstensDehnen?: number;
+  /** Originalton einer anderen Szene verwenden (z. B. damit deren Musik weiterläuft) */
+  tonVon?: FilmSzene["nr"];
+  /** Diesen Ton erst ab dieser Sekunde abspielen */
+  tonAb?: number;
   /** So viele Sekunden wird die Szene mindestens verlängert (z. B. damit man den Anhänger lesen kann) */
   extraSekunden?: number;
   einblendung?: Einblendung;
@@ -73,8 +79,7 @@ export type FilmSzene = {
 export const film: FilmSzene[] = [
   // ---------- PROLOG: Der Flug zum Nordpol ----------
   { nr: "01", titel: "Sternenhimmel" },
-  // Der Weihnachtsmann begrüßt das Kind schon während des Flugs
-  { nr: "02", titel: "Über das Eismeer", saetze: ["begruessung"] },
+  { nr: "02", titel: "Über das Eismeer" },
   { nr: "03", titel: "Die Eisbären" },
   { nr: "04", titel: "Die Rentierherde" },
   { nr: "05", titel: "Durch die Berge" },
@@ -82,9 +87,11 @@ export const film: FilmSzene[] = [
   { nr: "07", titel: "Filmtitel", saetze: ["es-war-einmal"], einblendung: { art: "titel" } },
   // Clip 06 erst ab Sekunde 3: vorher zoomt er schnell heran und die Wichtel tauchen aus dem Nichts auf
   { nr: "06", titel: "Das Dorf", saetze: ["werkstatt"], clipAb: 3 },
-  { nr: "08", titel: "Hinein in die Werkstatt" },
+  // Erst hier, nach dem Intro, beginnt der Weihnachtsmann zu sprechen
+  { nr: "08", titel: "Hinein in die Werkstatt", saetze: ["begruessung"] },
   // Der Weihnachtsmann liest, schaut dann auf und lächelt in die Kamera (dabei spricht er nicht)
-  { nr: "09", titel: "Der Weihnachtsmann", sprechfreiAb: 2.5 },
+  // Die eigene Musik von Clip 09 ist sehr leise und kurz: stattdessen läuft die Werkstatt-Musik aus Clip 08 weiter
+  { nr: "09", titel: "Der Weihnachtsmann", sprechfreiAb: 2.5, tonVon: "08", tonAb: 3 },
 
   // ---------- AKT 1: Der Brief ----------
   { nr: "10", titel: "Eulalia im Sturm", uebergang: "schwarz", saetze: ["eule"] },
@@ -109,7 +116,8 @@ export const film: FilmSzene[] = [
   { nr: "24", titel: "Im Stall" },
   { nr: "25", titel: "Ratlos" },
   { nr: "26", titel: "Flockes Idee", saetze: ["idee"] },
-  { nr: "27", titel: "Die Worte", saetze: ["nachricht"], halten: true },
+  // Höchstens leicht verlangsamt (keine auffällige Zeitlupe); was länger gesprochen wird, läuft in Szene 28 weiter
+  { nr: "27", titel: "Die Worte", saetze: ["nachricht"], halten: true, hoechstensDehnen: 1.25 },
   // Mit Lichtblitz: der Stern in Clip 28 sieht etwas anders aus als in Clip 27 – so wirkt es wie Zauberei
   { nr: "28", titel: "Der Stern leuchtet!", uebergang: "licht", saetze: ["stern-an"] },
   { nr: "29", titel: "Der Weg zu dir (mit Hausfoto)", saetze: ["zuhause"], halten: true, einblendung: { art: "kugel-foto" }, nurMitFoto: "zuhause" },
