@@ -404,6 +404,8 @@ Ein eigenes Stück pro Akt. Es beginnt mit dem Akt und wird am Aktende ausgeblen
 
 ## Übergänge
 
+- **Der eigene Ton der Videoclips bleibt aus.** Das Videomodell legt teils eigene Musik unter die Szenen; die würde mit unserer Filmmusik kollidieren.
+
 - Innerhalb eines Akts: weiche Überblendung (1 Sekunde)
 - Zwischen den Akten: kurz durch Schwarz abblenden (1,4 Sekunden)
 - Witz-Momente (Plätzchenklau, „Ertappt!“, Alarm): schneller Schnitt
