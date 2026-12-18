@@ -167,7 +167,7 @@ type Geplant = {
   dauer: number; // tatsächliche Länge auf der Zeitachse (inkl. Verlängerung)
   clipDauer: number;
   einblende: number; // Überblendung zu Beginn
-  schwarzAus: number; // Ausblenden nach Schwarz am Ende (vor einem Aktwechsel)
+  schwarzAus: number; // Ausblenden nach Schwarz am Ende (vor einem Aktwechsel / am Filmende)
   ersterSatz?: number; // Start des ersten Satzes (absolut)
 };
 
@@ -181,6 +181,7 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
   const toene: Ton[] = [];
   const geplant: Geplant[] = [];
   let frei = 0; // ab hier darf der nächste Satz beginnen
+  let stimmeEnde = 0; // Ende der zuletzt gesprochenen Stimme
   let ende = 0; // Ende der vorigen Szene
 
   szenen.forEach((szene, i) => {
@@ -194,6 +195,17 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     if (art === null) { start = 0; einblende = 1.2; }
     else if (art === "schwarz") { start = ende + 0.15; einblende = uebergangDauer.schwarz; }
     else { start = ende - uebergangDauer[art]; einblende = uebergangDauer[art]; }
+
+    // Szenen, in denen man das Gesicht des Weihnachtsmanns sieht: erst zeigen,
+    // wenn er (fast) fertig gesprochen hat. Dafür bleibt die vorige Szene etwas länger stehen.
+    if (szene.sprechfreiAb !== undefined && i > 0) {
+      const fehlt = stimmeEnde + 0.4 - szene.sprechfreiAb - start;
+      if (fehlt > 0) {
+        geplant[i - 1].dauer = r2(geplant[i - 1].dauer + fehlt);
+        start += fehlt;
+        ende += fehlt;
+      }
+    }
     const ausgang = naechsteArt === "schwarz" ? 0 : naechsteArt ? uebergangDauer[naechsteArt] : 0;
     const schwarzAus = naechsteArt === "schwarz" ? uebergangDauer.schwarz : !naechste ? 2 : 0;
 
@@ -204,9 +216,8 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     for (const id of szene.saetze ?? []) {
       const satz = satzVon.get(id);
       if (!satz) continue;
-      const mitHo = !!hoHoHo.url && ((hoHoHo.amAnfang && id === "begruessung"));
       let t = Math.max(start + Math.max(stimmeVorlauf, einblende * 0.5), frei);
-      if (mitHo) {
+      if (hoHoHo.url && hoHoHo.amAnfang && id === "begruessung") {
         toene.push({ url: hoHoHo.url, start: t, dauer: hoHoHo.dauer, lautstaerke: hoHoHo.lautstaerke });
         t += hoHoHo.dauer + 0.2;
       }
@@ -218,8 +229,10 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
       frei = letztesEnde + stimmeAbstand;
       if (hoHoHo.url && hoHoHo.amEnde && id === "abschied") {
         toene.push({ url: hoHoHo.url, start: letztesEnde + 0.3, dauer: hoHoHo.dauer, lautstaerke: hoHoHo.lautstaerke });
-        frei = letztesEnde + 0.3 + hoHoHo.dauer + stimmeAbstand;
+        letztesEnde += 0.3 + hoHoHo.dauer;
+        frei = letztesEnde + stimmeAbstand;
       }
+      stimmeEnde = Math.max(stimmeEnde, letztesEnde);
     }
 
     // Länge: mindestens der Clip; "halten"-Szenen bis der Satz zu Ende ist
@@ -227,69 +240,42 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     if (szene.halten && letztesEnde > 0) dauer = Math.max(dauer, letztesEnde + stimmeNachlauf + ausgang + schwarzAus - start);
     // Ein Satz soll nie erst nach dem Ende seiner Szene beginnen
     if (letzterStart > 0) dauer = Math.max(dauer, letzterStart + 1.5 + ausgang - start);
-    dauer = r2(dauer);
 
-    geplant.push({ szene, start: r2(start), dauer, clipDauer: clip.dauer, einblende, schwarzAus, ersterSatz });
+    geplant.push({ szene, start: r2(start), dauer: r2(dauer), clipDauer: clip.dauer, einblende, schwarzAus, ersterSatz });
     ende = start + dauer;
   });
 
-  // Zeiten, in denen gesprochen wird (für den leiseren Originalton)
+  // Zeiten, in denen gesprochen wird (dann ist der Originalton leiser)
   const sprechZeiten = toene.map((t) => [t.start, t.start + t.dauer] as const);
 
   // Gesamtlänge: Bild oder Stimme, was länger ist
   const gesamt = r2(Math.max(ende, ...toene.map((t) => t.start + t.dauer + 1)));
 
-  // 3. Szenen als "Kompositionen" (jede Szene mit ihrem Clip, Verlängerung und Einblendungen)
+  // 3. Bild: jede Szene als "Komposition" mit Clip, Verlängerung (Standbild) und Einblendungen
   const kompositionen: El[] = geplant.map((g, i) => {
     const { szene, start, dauer, clipDauer } = g;
     const clip = clipVon(szene.nr);
-    const quelle = filmAdresse(clip.datei, clip.quelle);
     const verlaengerung = r2(dauer - clipDauer);
-    const elemente: El[] = [];
+    const elemente: El[] = [
+      { type: "video", track: 1, source: filmAdresse(clip.datei, clip.quelle), fit: "cover", time: 0, duration: r2(Math.min(dauer, clipDauer)), volume: "0%" },
+    ];
 
-    // Bild (ohne Ton) …
-    const bildDauer = r2(Math.min(dauer, clipDauer));
-    elemente.push({ type: "video", track: 1, source: quelle, fit: "cover", time: 0, duration: bildDauer, volume: "0%" });
-    // … und Originalton in Stücken: normal, und leiser, solange der Weihnachtsmann spricht
-    const stuecke = tonStuecke(sprechZeiten, start, bildDauer);
-    const ueber = 0.4;
-    stuecke.forEach((st, n) => {
-      const von = n === 0 ? 0 : Math.max(0, st.von - ueber / 2);
-      const bis = n === stuecke.length - 1 ? bildDauer : Math.min(bildDauer, st.bis + ueber / 2);
-      if (bis - von < 0.1) return;
-      elemente.push({
-        type: "audio", track: 20 + (n % 2), source: quelle, time: r2(von), duration: r2(bis - von),
-        trim_start: r2(von), trim_duration: r2(bis - von), volume: st.wert,
-        audio_fade_in: n === 0 ? g.einblende : ueber,
-        audio_fade_out: n < stuecke.length - 1 ? ueber : verlaengerung > 0 ? 1.2 : Math.max(0.3, g.schwarzAus),
-      });
-    });
-
-    // Verlängerung
+    // Verlängerung: das letzte Bild bleibt stehen. Ohne Einblendung wird dabei ganz langsam herangezoomt.
     let standbildAb = clipDauer;
     if (verlaengerung > 0.05) {
-      if (szene.halten === "standbild") {
-        standbildAb = r2(clipDauer - 0.08);
-        elemente.push({
-          type: "image", track: 2, source: filmAdresse(standbildDatei(szene.nr)), fit: "cover",
-          time: standbildAb, duration: r2(dauer - standbildAb),
-        });
-      } else {
-        // Schleife: die letzten Sekunden des Clips weich überblendet wiederholen (ohne Ton)
-        const stueck = Math.min(3, clipDauer / 2);
-        const blende = 0.8;
-        let t = clipDauer - blende;
-        let spur = 2;
-        while (t < dauer - 0.05) {
-          const laenge = r2(Math.min(stueck, dauer - t));
-          elemente.push({
-            type: "video", track: spur++, source: quelle, fit: "cover", time: r2(t), duration: laenge,
-            trim_start: r2(clipDauer - stueck), trim_duration: laenge, volume: "0%",
-            animations: [einblenden(blende)],
-          });
-          t += stueck - blende;
-        }
+      standbildAb = r2(clipDauer - 0.08);
+      const laenge = r2(dauer - standbildAb);
+      const zoom = szene.einblendung ? 0 : Math.min(8, laenge * 1.2);
+      const standbild: El = {
+        type: "image", track: 2, source: filmAdresse(standbildDatei(szene.nr)), fit: "cover",
+        time: standbildAb, duration: laenge,
+      };
+      if (zoom > 0) {
+        const verlauf = [{ time: 0, value: "100%" }, { time: laenge, value: `${r2(100 + zoom)}%` }];
+        standbild.x_scale = verlauf;
+        standbild.y_scale = verlauf;
       }
+      elemente.push(standbild);
     }
 
     // Fotos und Schrift
@@ -309,8 +295,49 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     ...kompositionen,
   ];
 
-  // Stimme des Weihnachtsmanns (und ggf. "Ho, ho, ho")
-  const stimmSpur = kompositionen.length + 3;
+  // 4. Originalton der Szenen (Musik, Geräusche). Läuft über die Schnitte weich ineinander,
+  //    wird bei Verlängerungen nahtlos fortgesetzt und ist leiser, solange gesprochen wird.
+  const tonSpur = kompositionen.length + 3;
+  let tonNr = 0;
+  geplant.forEach((g, i) => {
+    const clip = clipVon(g.szene.nr);
+    const quelle = filmAdresse(clip.datei, clip.quelle);
+    const letzte = i === geplant.length - 1;
+    const nachhall = letzte ? 0 : g.schwarzAus ? 0.5 : 0.8;
+    const tonEnde = Math.min(gesamt, g.start + g.dauer + nachhall);
+    const einblendTon = i === 0 ? 1.2 : Math.max(0.6, g.einblende);
+    const ausblendTon = letzte ? 2 : g.schwarzAus ? g.schwarzAus + 0.5 : 1.2;
+
+    // Abschnitte: erst der Clip von vorn, bei Verlängerung weiter mit dem Ton ab Sekunde 0.5 (überblendet)
+    const kreuz = 1.5;
+    let a = g.start;
+    let quelleAb = 0;
+    let erster = true;
+    while (a < tonEnde - 0.1) {
+      const b = Math.min(tonEnde, a + g.clipDauer - quelleAb);
+      const weiter = b < tonEnde - 0.1;
+      const stuecke = tonStuecke(sprechZeiten, a, b - a);
+      stuecke.forEach((st, n) => {
+        const ueber = 0.4;
+        const von = n === 0 ? 0 : Math.max(0, st.von - ueber / 2);
+        const bis = n === stuecke.length - 1 ? b - a : Math.min(b - a, st.bis + ueber / 2);
+        if (bis - von < 0.1) return;
+        elemente.push({
+          type: "audio", track: tonSpur + (tonNr++ % 6), source: quelle, time: r2(a + von), duration: r2(bis - von),
+          trim_start: r2(quelleAb + von), trim_duration: r2(bis - von), volume: st.wert,
+          audio_fade_in: n === 0 ? (erster ? einblendTon : kreuz) : ueber,
+          audio_fade_out: n < stuecke.length - 1 ? ueber : weiter ? kreuz : ausblendTon,
+        });
+      });
+      if (!weiter) break;
+      a = b - kreuz;
+      quelleAb = 0.5;
+      erster = false;
+    }
+  });
+
+  // 5. Stimme des Weihnachtsmanns (und ggf. "Ho, ho, ho")
+  const stimmSpur = tonSpur + 6;
   toene.forEach((t, n) => {
     if (t.url) elemente.push({ type: "audio", track: stimmSpur + (n % 2), source: t.url, time: r2(t.start), duration: r2(t.dauer), volume: t.lautstaerke });
   });
@@ -331,8 +358,8 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
 }
 
 /**
- * Teilt den Originalton einer Szene in Stücke: normal laut, und leiser, solange gesprochen wird.
- * start/dauer: Lage der Szene auf der Zeitachse. Ergebnis in Sekunden innerhalb der Szene.
+ * Teilt den Originalton eines Abschnitts in Stücke: normal laut, und leiser, solange gesprochen wird.
+ * start/dauer: Lage auf der Zeitachse. Ergebnis in Sekunden innerhalb des Abschnitts.
  */
 function tonStuecke(sprechZeiten: (readonly [number, number])[], start: number, dauer: number) {
   const ende = start + dauer;
@@ -349,12 +376,11 @@ function tonStuecke(sprechZeiten: (readonly [number, number])[], start: number, 
   for (const [a, b] of bereiche) {
     const von = Math.max(0, a - start - 0.2);
     const bis = Math.min(dauer, b - start + 0.2);
-    if (von - t > 0.3) stuecke.push({ von: t, bis: von, wert: clipLautstaerke.normal });
-    else if (stuecke.length) stuecke[stuecke.length - 1].bis = von;
-    stuecke.push({ von: stuecke.length ? von : 0, bis, wert: clipLautstaerke.unterStimme });
+    if (von - t > 0.6) stuecke.push({ von: t, bis: von, wert: clipLautstaerke.normal });
+    stuecke.push({ von: !stuecke.length ? 0 : von - t > 0.6 ? von : t, bis, wert: clipLautstaerke.unterStimme });
     t = bis;
   }
-  if (dauer - t > 0.3 || !stuecke.length) stuecke.push({ von: t, bis: dauer, wert: clipLautstaerke.normal });
+  if (dauer - t > 0.6 || !stuecke.length) stuecke.push({ von: stuecke.length ? t : 0, bis: dauer, wert: clipLautstaerke.normal });
   else stuecke[stuecke.length - 1].bis = dauer;
   return stuecke.map((s) => ({ ...s, von: r2(s.von), bis: r2(s.bis) }));
 }

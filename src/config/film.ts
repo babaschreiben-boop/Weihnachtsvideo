@@ -45,11 +45,17 @@ export type FilmSzene = {
   /** Sätze (IDs aus dem Skript), die in dieser Szene beginnen */
   saetze?: string[];
   /**
-   * Darf die Szene länger laufen, damit ihr Satz zu Ende gesprochen wird?
-   *  "schleife": die letzten Sekunden werden weich überblendet wiederholt
-   *  "standbild": das letzte Bild bleibt stehen (braucht ein Standbild in film/standbilder/)
+   * Szene so lange stehen lassen, bis ihr Satz zu Ende gesprochen ist?
+   * Dann bleibt das letzte Bild stehen und es wird ganz langsam herangezoomt
+   * (Standbilder liegen in film/standbilder/).
    */
-  halten?: "schleife" | "standbild";
+  halten?: boolean;
+  /**
+   * Ab dieser Sekunde der Szene darf der Weihnachtsmann nicht mehr sprechen,
+   * weil man dann sein Gesicht von vorne sieht (sonst bewegt sich der Mund nicht).
+   * 0 = in der ganzen Szene nicht sprechen.
+   */
+  sprechfreiAb?: number;
   /** So viele Sekunden wird die Szene mindestens verlängert (z. B. damit man den Anhänger lesen kann) */
   extraSekunden?: number;
   einblendung?: Einblendung;
@@ -67,26 +73,27 @@ export const film: FilmSzene[] = [
   { nr: "04", titel: "Die Rentierherde" },
   { nr: "05", titel: "Durch die Berge" },
   { nr: "06", titel: "Das Dorf", saetze: ["es-war-einmal"] },
-  { nr: "07", titel: "Filmtitel", einblendung: { art: "titel" } },
-  { nr: "08", titel: "Hinein in die Werkstatt", saetze: ["werkstatt"] },
-  { nr: "09", titel: "Der Weihnachtsmann", saetze: ["begruessung"], halten: "schleife" },
+  { nr: "07", titel: "Filmtitel", saetze: ["werkstatt"], einblendung: { art: "titel" } },
+  { nr: "08", titel: "Hinein in die Werkstatt", saetze: ["begruessung"] },
+  // Der Weihnachtsmann liest, schaut dann auf und lächelt in die Kamera (dabei spricht er nicht)
+  { nr: "09", titel: "Der Weihnachtsmann", sprechfreiAb: 2.5 },
 
   // ---------- AKT 1: Der Brief ----------
   { nr: "10", titel: "Eulalia im Sturm", uebergang: "schwarz", saetze: ["eule"] },
   { nr: "11", titel: "Das Postfenster" },
   { nr: "12", titel: "Flocke rennt" },
   { nr: "13", titel: "Der Brief kommt an", saetze: ["besteller"] },
-  { nr: "14", titel: "Der Brief, von oben", saetze: ["besteller-foto"], halten: "schleife", einblendung: { art: "brief-foto" } },
+  { nr: "14", titel: "Der Brief, von oben", saetze: ["besteller-foto"], halten: true, einblendung: { art: "brief-foto" } },
   { nr: "15", titel: "Das goldene Buch", saetze: ["buch"] },
-  { nr: "16", titel: "Die Seite des Kindes", saetze: ["alter"], halten: "schleife", einblendung: { art: "buchseite" } },
+  { nr: "16", titel: "Die Seite des Kindes", saetze: ["alter"], halten: true, einblendung: { art: "buchseite" } },
 
   // ---------- AKT 2: Was im Brief steht ----------
   { nr: "17", titel: "Der Weihnachtsmann liest", uebergang: "schwarz", saetze: ["lieblingsbeschaeftigung"] },
   { nr: "18", titel: "Der Plätzchenklau", uebergang: "schnitt" },
-  { nr: "19", titel: "Ein Stern im Buch", saetze: ["lob"], halten: "schleife", einblendung: { art: "buchseite", sofort: true } },
-  { nr: "20", titel: "Der Kaminsims", saetze: ["familie"], halten: "schleife", einblendung: { art: "rahmen-foto" }, nurMitFoto: "familie" },
-  { nr: "21", titel: "Ertappt!", uebergang: "schnitt" },
-  { nr: "22", titel: "Das Lächeln", saetze: ["bemerkung"], halten: "schleife" },
+  { nr: "19", titel: "Ein Stern im Buch", saetze: ["lob"], halten: true, einblendung: { art: "buchseite", sofort: true } },
+  { nr: "20", titel: "Der Kaminsims", saetze: ["familie"], halten: true, einblendung: { art: "rahmen-foto" }, nurMitFoto: "familie" },
+  { nr: "21", titel: "Ertappt!", uebergang: "schnitt", saetze: ["bemerkung"] },
+  { nr: "22", titel: "Das Lächeln", sprechfreiAb: 0 },
 
   // ---------- AKT 3: Der Weihnachtsstern erlischt ----------
   { nr: "23", titel: "Alarm!", uebergang: "schwarz", saetze: ["alarm"] },
@@ -94,20 +101,20 @@ export const film: FilmSzene[] = [
   { nr: "24", titel: "Im Stall" },
   { nr: "25", titel: "Ratlos" },
   { nr: "26", titel: "Flockes Idee", saetze: ["idee"] },
-  { nr: "27", titel: "Die Worte", saetze: ["nachricht"], halten: "schleife" },
+  { nr: "27", titel: "Die Worte", saetze: ["nachricht"], halten: true },
   { nr: "28", titel: "Der Stern leuchtet!", saetze: ["stern-an"] },
-  { nr: "29", titel: "Der Weg zu dir (mit Hausfoto)", saetze: ["zuhause"], halten: "schleife", einblendung: { art: "kugel-foto" }, nurMitFoto: "zuhause" },
-  { nr: "29b", titel: "Der Weg zu dir (ohne Hausfoto)", saetze: ["zuhause"], halten: "schleife", nurOhneFoto: "zuhause" },
+  { nr: "29", titel: "Der Weg zu dir (mit Hausfoto)", saetze: ["zuhause"], halten: true, einblendung: { art: "kugel-foto" }, nurMitFoto: "zuhause" },
+  { nr: "29b", titel: "Der Weg zu dir (ohne Hausfoto)", saetze: ["zuhause"], halten: true, nurOhneFoto: "zuhause" },
 
   // ---------- AKT 4 und FINALE ----------
   { nr: "30", titel: "Die Werkstatt", uebergang: "schwarz", saetze: ["herzenswunsch"] },
-  { nr: "31", titel: "Die Werkbank", saetze: ["brief"], halten: "schleife", einblendung: { art: "werkbank-foto" }, nurMitFoto: "brief" },
-  { nr: "32", titel: "Flocke schreibt", halten: "standbild", extraSekunden: 3, einblendung: { art: "anhaenger" } },
+  { nr: "31", titel: "Die Werkbank", saetze: ["brief"], halten: true, einblendung: { art: "werkbank-foto" }, nurMitFoto: "brief" },
+  { nr: "32", titel: "Flocke schreibt", halten: true, extraSekunden: 3, einblendung: { art: "anhaenger" } },
   { nr: "33", titel: "Funkel darf nach vorn", saetze: ["empfehlung"] },
   { nr: "34", titel: "Abschied am Schlitten", saetze: ["abschied"] },
   { nr: "35", titel: "Abflug" },
   { nr: "36", titel: "Vor dem Mond" },
-  { nr: "37", titel: "Abspann", halten: "schleife", extraSekunden: 1, einblendung: { art: "abspann" } },
+  { nr: "37", titel: "Abspann", halten: true, extraSekunden: 1, einblendung: { art: "abspann" } },
   { nr: "38", titel: "Flocke im Sack", uebergang: "schwarz" },
 ];
 
@@ -128,12 +135,12 @@ export const FILM_ORDNER = "film";
  * Mit FILM_QUELLE=higgsfield (nur zum Testen) direkt von Higgsfield.
  */
 export function filmAdresse(datei: string, quelle?: string): string {
-  if (process.env.FILM_QUELLE === "higgsfield" && quelle) return clipListe.higgsfieldBasis + quelle;
+  if (process.env.FILM_QUELLE === "higgsfield" && quelle) return quelle.startsWith("https://") ? quelle : clipListe.higgsfieldBasis + quelle;
   const basis = new URL((process.env.SUPABASE_URL ?? "").trim()).origin;
   return `${basis}/storage/v1/object/public/vorlagen/${FILM_ORDNER}/${datei}`;
 }
 
-/** Standbild (letztes Bild) einer Szene, z. B. "szene-32-ende.jpg" */
+/** Standbild (letztes Bild) einer Szene, z. B. "szene-32-ende.jpg" (für alle Szenen vorhanden) */
 export const standbildDatei = (nr: string) => `szene-${nr}-ende.jpg`;
 
 /* ---------- Ton ---------- */

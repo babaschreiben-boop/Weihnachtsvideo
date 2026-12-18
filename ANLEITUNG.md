@@ -278,10 +278,11 @@ die Stimme des Weihnachtsmanns, der Name, das Alter und die Fotos an die richtig
 **Einmalig: Filmszenen hochladen** (auf deinem Mac, im Terminal im Projektordner):
 ```
 git pull
+npm install
 npm run film-hochladen
 ```
-Das lädt alle 40 Szenen (zusammen ca. 400 MB) von Higgsfield und legt sie in Supabase unter
-**Storage → vorlagen → film**. Dauert je nach Internet 5–15 Minuten. Am Ende steht „🎉 Fertig!“.
+Das lädt alle 40 Szenen (zusammen ca. 400 MB) von Higgsfield, bringt ihren Ton auf die gleiche
+Lautstärke und legt sie in Supabase unter **Storage → vorlagen → film**. Dauert je nach Internet 5–15 Minuten. Am Ende steht „🎉 Fertig!“.
 Bricht es ab, einfach den Befehl noch einmal starten: Schon hochgeladene Szenen werden übersprungen.
 
 **Testen:** Danach wie gewohnt eine Testbestellung machen (lokal oder online). Nach ca. 5–10 Minuten
@@ -291,6 +292,10 @@ ist der Film fertig.
 - Erzählsätze des Weihnachtsmanns: `src/config/optionen.ts` (Bereich `erzaehlung`)
 - Reihenfolge, Übergänge, welcher Satz zu welcher Szene gehört: `src/config/film.ts`
 - Lautstärke des Originaltons unter der Stimme: `src/config/film.ts` → `clipLautstaerke`
+- In Szenen, in denen man das Gesicht des Weihnachtsmanns von vorne sieht (Szene 9 und 22), spricht er
+  nicht, denn sein Mund bewegt sich in den Clips nicht. Das regelt `sprechfreiAb` in `src/config/film.ts`.
+- Spricht der Weihnachtsmann länger als eine Szene dauert, bleibt das letzte Bild stehen und es wird
+  ganz langsam herangezoomt (Standbilder in `film/standbilder/`).
 
 **Bildqualität:** Creatomate liefert im Test-/kleinen Tarif nur eine verkleinerte Fassung (480×270).
 Für die volle HD-Qualität (1280×720) brauchst du einen bezahlten Creatomate-Tarif.

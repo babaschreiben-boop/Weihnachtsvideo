@@ -4,202 +4,243 @@
     "01": {
       "datei": "szene-01.mp4",
       "quelle": "hf_20261217_220105_efc8bae7-264c-4088-824d-305ed5cd22b7.mp4",
-      "dauer": 5.0
+      "dauer": 5.0,
+      "lautstaerkeDb": -6.9
     },
     "02": {
       "datei": "szene-02.mp4",
       "quelle": "hf_20261217_220105_d7886ac8-f98e-4bb6-bb38-433631499d19.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": -5.3
     },
     "03": {
       "datei": "szene-03.mp4",
       "quelle": "hf_20261218_085259_249838fc-c7bc-4d75-9d35-7b5788b5c6ec.mp4",
-      "dauer": 6.0
+      "dauer": 6.0,
+      "lautstaerkeDb": 4.4
     },
     "04": {
       "datei": "szene-04.mp4",
       "quelle": "hf_20261217_220104_befb5df3-d61f-4139-8519-83dc8bb48b8d.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": -4.1
     },
     "05": {
       "datei": "szene-05.mp4",
       "quelle": "hf_20261217_220104_7b4751ec-5577-4290-86d6-8938f92c441f.mp4",
-      "dauer": 7.0
+      "dauer": 7.0,
+      "lautstaerkeDb": -5.5
     },
     "06": {
       "datei": "szene-06.mp4",
       "quelle": "hf_20261217_220104_7a341a16-4302-48cb-a08f-0e7f237e8acd.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": -2.7
     },
     "07": {
       "datei": "szene-07.mp4",
       "quelle": "hf_20261217_220105_f2905ed7-4507-454d-ac89-266c61885bba.mp4",
-      "dauer": 6.0
+      "dauer": 6.0,
+      "lautstaerkeDb": 19.3
     },
     "08": {
       "datei": "szene-08.mp4",
       "quelle": "hf_20261217_220104_03bb4ffd-c9b9-444c-a813-b1a663c96ef7.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": -3.4
     },
     "09": {
       "datei": "szene-09.mp4",
       "quelle": "hf_20261217_213922_0935220f-5161-4898-9e5a-6ada8133b8de.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": 16.9
     },
     "10": {
       "datei": "szene-10.mp4",
       "quelle": "hf_20261217_221501_a6f77762-7ba1-4e31-9cf8-e997a67e510a.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": -2.7
     },
     "11": {
       "datei": "szene-11.mp4",
       "quelle": "hf_20261217_221902_70e75400-4a7a-4de5-95a9-4c874501bd07.mp4",
-      "dauer": 6.0
+      "dauer": 6.0,
+      "lautstaerkeDb": 3.2
     },
     "12": {
       "datei": "szene-12.mp4",
       "quelle": "hf_20261217_221239_bb981480-c3b8-457e-a490-0af841cea3a6.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": -3.1
     },
     "13": {
       "datei": "szene-13.mp4",
-      "quelle": "hf_20261217_221240_9947d661-46ca-45ab-a6f5-18692cfcb04a.mp4",
-      "dauer": 8.0
+      "quelle": "https://d2ol7oe51mr4n9.cloudfront.net/user_3CVNx5YQMrEyUnWA8913Vwz9mho/f6aa2726-d7d5-4f45-b601-60221813c931.mp4",
+      "dauer": 8.0,
+      "lautstaerkeDb": -2.6
     },
     "14": {
       "datei": "szene-14.mp4",
       "quelle": "hf_20261217_221239_15b200bf-9835-44ca-b7c0-ce17250ae649.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": 20
     },
     "15": {
       "datei": "szene-15.mp4",
       "quelle": "hf_20261217_221903_c6d2f23a-129e-47f6-847c-6e01add92114.mp4",
-      "dauer": 10.0
+      "dauer": 10.0,
+      "lautstaerkeDb": -3.8
     },
     "16": {
       "datei": "szene-16.mp4",
       "quelle": "hf_20261217_221239_1a9038c6-7bd6-435f-a2d6-fbb5263cf247.mp4",
-      "dauer": 10.0
+      "dauer": 10.0,
+      "lautstaerkeDb": 0.6
     },
     "17": {
       "datei": "szene-17.mp4",
       "quelle": "hf_20261217_224936_2c1ca418-e72b-4890-9393-92dead198aca.mp4",
-      "dauer": 12.0
+      "dauer": 12.0,
+      "lautstaerkeDb": 7.7
     },
     "18": {
       "datei": "szene-18.mp4",
       "quelle": "hf_20261217_224936_ab473942-a354-4ba2-98f8-a246c2d831d8.mp4",
-      "dauer": 5.0
+      "dauer": 5.0,
+      "lautstaerkeDb": 1.3
     },
     "19": {
       "datei": "szene-19.mp4",
       "quelle": "hf_20261217_224936_50353cd1-d617-48a1-9f35-cc5141eb8c95.mp4",
-      "dauer": 10.0
+      "dauer": 10.0,
+      "lautstaerkeDb": 8.1
     },
     "20": {
       "datei": "szene-20.mp4",
       "quelle": "hf_20261217_224935_c36a9030-80b8-487d-a935-f531ef30932e.mp4",
-      "dauer": 10.0
+      "dauer": 10.0,
+      "lautstaerkeDb": 15.6
     },
     "21": {
       "datei": "szene-21.mp4",
       "quelle": "hf_20261217_225342_2aba4731-58de-4200-9231-35e618f8f630.mp4",
-      "dauer": 7.0
+      "dauer": 7.0,
+      "lautstaerkeDb": 0.3
     },
     "22": {
       "datei": "szene-22.mp4",
       "quelle": "hf_20261217_224936_dffd9981-1605-4a6c-9b24-0e9ddcb672a5.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": 15.6
     },
     "23": {
       "datei": "szene-23.mp4",
       "quelle": "hf_20261217_230245_73b6c2e1-9c35-4d41-af5e-852ba7761c63.mp4",
-      "dauer": 6.0
+      "dauer": 6.0,
+      "lautstaerkeDb": -2.2
     },
     "24a": {
       "datei": "szene-24a.mp4",
       "quelle": "hf_20261218_083029_4cf9ce36-a037-4e2d-827d-691ba9ea179f.mp4",
-      "dauer": 6.0
+      "dauer": 6.0,
+      "lautstaerkeDb": 8.2
     },
     "24": {
       "datei": "szene-24.mp4",
       "quelle": "hf_20261217_230245_a0a47f5f-8280-4365-b6e2-942d4e79cb83.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": 0.0
     },
     "25": {
       "datei": "szene-25.mp4",
       "quelle": "hf_20261218_083031_c877a05e-41c9-445b-9757-d895f7faf0f4.mp4",
-      "dauer": 7.0
+      "dauer": 7.0,
+      "lautstaerkeDb": 3.3
     },
     "26": {
       "datei": "szene-26.mp4",
       "quelle": "hf_20261217_230245_2c1ec4ae-fb6a-402b-9acc-d3fa95a6adf5.mp4",
-      "dauer": 9.0
+      "dauer": 9.0,
+      "lautstaerkeDb": -1.2
     },
     "27": {
       "datei": "szene-27.mp4",
       "quelle": "hf_20261217_230705_478b4d32-41ce-492e-94d2-ddbb5d8faa87.mp4",
-      "dauer": 10.0
+      "dauer": 10.0,
+      "lautstaerkeDb": 6.3
     },
     "28": {
       "datei": "szene-28.mp4",
       "quelle": "hf_20261217_230246_bfd4fbf9-12a8-4fb7-916c-5a2a08b18a8c.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": -3.6
     },
     "29": {
       "datei": "szene-29.mp4",
       "quelle": "hf_20261217_230704_2a522e28-0d5a-449e-8ae8-12fce563d55c.mp4",
-      "dauer": 10.0
+      "dauer": 10.0,
+      "lautstaerkeDb": 0.1
     },
     "29b": {
       "datei": "szene-29b.mp4",
       "quelle": "hf_20261217_230245_5b591015-c8d4-44cf-9f75-88d48db50f31.mp4",
-      "dauer": 10.0
+      "dauer": 10.0,
+      "lautstaerkeDb": -5.1
     },
     "30": {
       "datei": "szene-30.mp4",
       "quelle": "hf_20261218_055535_5b0b6b01-6162-4a7b-bf43-50dfcc7435be.mp4",
-      "dauer": 10.0
+      "dauer": 10.0,
+      "lautstaerkeDb": -4.3
     },
     "31": {
       "datei": "szene-31.mp4",
       "quelle": "hf_20261218_055534_cbdb589f-758e-423d-ac0b-ff3f36029dfc.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": 20
     },
     "32": {
       "datei": "szene-32.mp4",
       "quelle": "hf_20261218_055534_497a567a-f48f-498c-b7d7-0ff75b2cef5a.mp4",
-      "dauer": 7.0
+      "dauer": 7.0,
+      "lautstaerkeDb": 11.5
     },
     "33": {
       "datei": "szene-33.mp4",
       "quelle": "hf_20261218_055534_16eaca66-48d2-47b6-9699-ad78f56cb5ed.mp4",
-      "dauer": 10.0
+      "dauer": 10.0,
+      "lautstaerkeDb": -0.8
     },
     "34": {
       "datei": "szene-34.mp4",
       "quelle": "hf_20261218_055535_67773459-a076-464d-85d0-40a7907e7dd7.mp4",
-      "dauer": 10.0
+      "dauer": 10.0,
+      "lautstaerkeDb": -0.4
     },
     "35": {
       "datei": "szene-35.mp4",
       "quelle": "hf_20261218_085259_cdcb52bd-c85d-4650-aab1-4b356fd3f89e.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": -4.0
     },
     "36": {
       "datei": "szene-36.mp4",
       "quelle": "hf_20261218_055534_90f87be9-5706-48c5-9b52-240a6c1f2bf0.mp4",
-      "dauer": 7.0
+      "dauer": 7.0,
+      "lautstaerkeDb": -3.8
     },
     "37": {
       "datei": "szene-37.mp4",
       "quelle": "hf_20261218_055534_56c6bdea-206d-43d9-a26a-d3faa3cf4d3c.mp4",
-      "dauer": 8.0
+      "dauer": 8.0,
+      "lautstaerkeDb": -5.3
     },
     "38": {
       "datei": "szene-38.mp4",
       "quelle": "hf_20261218_055534_d22dc7f8-4a9d-4185-a559-d605e710321c.mp4",
-      "dauer": 5.0
+      "dauer": 5.0,
+      "lautstaerkeDb": -3.4
     }
-  }
+  },
+  "hinweis": "Szene 13: englische Stimme des Wichtels entfernt. lautstaerkeDb: so viel lauter/leiser wird der Ton beim Hochladen gemacht, damit alle Szenen gleich laut sind."
 }
