@@ -59,11 +59,6 @@ export type FilmSzene = {
   /** So viele Sekunden wird die Szene mindestens verlängert (z. B. damit man den Anhänger lesen kann) */
   extraSekunden?: number;
   einblendung?: Einblendung;
-  /**
-   * Ein fester Ton in dieser Szene, z. B. der Wichtel ruft etwas (liegt in film/toene/).
-   * ab = Sekunde in der Szene, dauer = Länge in Sekunden. Der Weihnachtsmann spricht erst danach.
-   */
-  ton?: { datei: string; quelle?: string; ab: number; dauer: number; lautstaerke?: string };
   /** Szene nur zeigen, wenn dieses Foto hochgeladen wurde */
   nurMitFoto?: FotoFeld;
   /** Szene nur zeigen, wenn dieses Foto NICHT hochgeladen wurde */
@@ -87,16 +82,7 @@ export const film: FilmSzene[] = [
   { nr: "10", titel: "Eulalia im Sturm", uebergang: "schwarz", saetze: ["eule"] },
   { nr: "11", titel: "Das Postfenster" },
   { nr: "12", titel: "Flocke rennt" },
-  {
-    nr: "13", titel: "Der Brief kommt an", saetze: ["besteller"],
-    // Der Wichtel ruft auf Deutsch (seine englische Originalstimme wurde entfernt)
-    ton: {
-      datei: "szene-13-wichtel.mp3", // „Weihnachtsmann! Ein Brief ist angekommen!“
-      quelle: "https://d2ol7oe51mr4n9.cloudfront.net/user_3CVNx5YQMrEyUnWA8913Vwz9mho/9bbf3be0-5dae-4eec-bc41-f80714a2c836.mp3",
-      ab: 1.1,
-      dauer: 3.2,
-    },
-  },
+  { nr: "13", titel: "Der Brief kommt an", saetze: ["besteller"] },
   { nr: "14", titel: "Der Brief, von oben", saetze: ["besteller-foto"], halten: true, einblendung: { art: "brief-foto" } },
   { nr: "15", titel: "Das goldene Buch", saetze: ["buch"] },
   { nr: "16", titel: "Die Seite des Kindes", saetze: ["alter"], halten: true, einblendung: { art: "buchseite" } },

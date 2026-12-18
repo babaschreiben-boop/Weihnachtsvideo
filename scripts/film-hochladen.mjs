@@ -83,12 +83,4 @@ for (const name of await readdir(standbildOrdner)) {
   console.log(`✅ Standbild ${name}`);
 }
 
-// Feste Töne (z. B. der Wichtel in Szene 13)
-const toeneOrdner = new URL("../film/toene/", import.meta.url);
-for (const name of await readdir(toeneOrdner)) {
-  if (!name.endsWith(".mp3")) continue;
-  await hochladen(name, await readFile(new URL(name, toeneOrdner)), "audio/mpeg");
-  console.log(`✅ Ton ${name}`);
-}
-
 console.log("\n🎉 Fertig! Alle Filmszenen liegen in Supabase unter vorlagen/film/.");
