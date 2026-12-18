@@ -234,10 +234,11 @@
       "lautstaerkeDb": -3.4
     },
     "09": {
-      "datei": "szene-09.mp4",
-      "quelle": "hf_20261217_213922_0935220f-5161-4898-9e5a-6ada8133b8de.mp4",
-      "dauer": 8,
-      "lautstaerkeDb": 16.9
+      "datei": "szene-09-lipsync.mp4",
+      "quelle": "hf_20261218_225530_ea51dad1-9445-436d-86e6-59b083758d0c.mp4",
+      "tonQuelle": "hf_20261218_225530_ea51dad1-9445-436d-86e6-59b083758d0c.mp4",
+      "dauer": 11.96,
+      "lautstaerkeDb": 0
     },
     "24a": {
       "datei": "szene-24a.mp4",

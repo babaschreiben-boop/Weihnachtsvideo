@@ -71,6 +71,11 @@ export type FilmSzene = {
   tonVon?: FilmSzene["nr"];
   /** Diesen Ton erst ab dieser Sekunde abspielen */
   tonAb?: number;
+  /**
+   * Der Clip spricht selbst (Lippenbewegung): Sein eigener Ton ist die Stimme des
+   * Weihnachtsmanns und läuft genau zum Bild. von/bis = Sekunden im Clip, in denen gesprochen wird.
+   */
+  festeStimme?: { von: number; bis: number };
   /** So viele Sekunden wird die Szene mindestens verlängert (z. B. damit man den Anhänger lesen kann) */
   extraSekunden?: number;
   einblendung?: Einblendung;
@@ -96,7 +101,7 @@ export const film: FilmSzene[] = [
   // Der Weihnachtsmann liest, schaut dann auf und lächelt in die Kamera (dabei spricht er nicht)
   // Er schaut auf und stellt sich vor (dazu kommt noch die Lippenbewegung).
   // Die eigene Musik von Clip 09 ist sehr leise und kurz: stattdessen läuft die Werkstatt-Musik aus Clip 08 weiter
-  { nr: "09", titel: "Der Weihnachtsmann", saetze: ["vorstellung"], tonVon: "08", tonAb: 3 },
+  { nr: "09", titel: "Der Weihnachtsmann", festeStimme: { von: 1.4, bis: 11.6 }, tonVon: "08", tonAb: 3 },
 
   // ---------- AKT 1: Der Brief ----------
   { nr: "10", titel: "Eulalia im Sturm", uebergang: "schwarz", saetze: ["eule"] },

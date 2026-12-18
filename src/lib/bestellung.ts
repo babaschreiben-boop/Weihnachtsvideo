@@ -11,7 +11,6 @@ import {
   alterOptionen,
   alterSatz,
   begruessung,
-  vorstellung,
   bemerkungOptionen,
   bestellerOptionen,
   bestellerSatz,
@@ -131,7 +130,6 @@ export function baueSkript(a: Partial<Angaben>, fotos: Partial<Record<FotoFeld, 
   add("es-war-einmal", erzaehlung.esWarEinmal);
   add("werkstatt", erzaehlung.werkstatt);
   add("begruessung", begruessung);
-  add("vorstellung", vorstellung);
   // Akt 1: Der Brief
   add("eule", erzaehlung.eule);
   const besteller = finde(bestellerOptionen, a.besteller ?? "");
