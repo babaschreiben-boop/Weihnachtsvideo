@@ -5,16 +5,13 @@
  */
 
 /**
- * Fertiges Beispielvideo unten auf der Startseite.
+ * Fertiges Beispielvideo auf der Startseite.
  * Solange url leer ist (""), wird der Abschnitt nicht angezeigt.
- * So trägst du es ein:
- *  1. Ein Beispielvideo bestellen (z. B. mit einem Rabattcode) und herunterladen.
- *  2. Als MP4 in Supabase → Storage → "vorlagen" hochladen (höchstens 50 MB).
- *  3. Auf die Datei klicken → "Get URL" → Adresse hier eintragen.
+ * Das Video liegt verkleinert (ca. 30 MB) im Ordner public/film/ und wird von Vercel ausgeliefert.
  */
 export const beispielVideo = {
-  url: "",
-  vorschaubild: "/film/dorf.webp",
+  url: "/film/beispiel-emma.mp4",
+  vorschaubild: "/film/beispiel-emma.webp",
   name: "Emma", // Name des Kindes im Beispielvideo
 };
 
