@@ -4,6 +4,7 @@ import { stripeEingerichtet } from "@/lib/stripe";
 import { supabaseEingerichtet } from "@/lib/supabase";
 import { ermittlePreis } from "@/lib/videoauftrag";
 import { beispielVideo, fertigIn, figuren, momente } from "@/config/website";
+import { Symbol } from "@/components/Symbol";
 
 export default async function Startseite({ searchParams }: { searchParams: Promise<{ geschwister?: string }> }) {
   const { geschwister } = await searchParams;
@@ -18,7 +19,7 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
     <>
       <header className="held">
         <div className="held-inhalt">
-          <p className="kopf-zeile">✨ Post vom Nordpol ✨</p>
+          <p className="kopf-zeile">Post vom Nordpol</p>
           <h1>
             <span className="held-name">Dein Kind</span>
             <span className="held-titel">und der Weihnachtsstern</span>
@@ -27,25 +28,25 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
             Ein 5-minütiger Weihnachtsfilm, in dem dein Kind die Hauptrolle spielt: Der Weihnachtsmann
             spricht es beim Namen an, lobt es und zeigt sein Foto in seinem goldenen Buch.
           </p>
-          <p className="schnell-abzeichen">⏱️ In {fertigIn} fertig – direkt per E-Mail</p>
+          <p className="schnell-abzeichen"><Symbol name="uhr" groesse={18} /> Fertig in {fertigIn} – per E-Mail</p>
           {preis.preisCent !== null && (
             <p className="kopf-preis">
               {streichpreisCent && streichpreisCent > preis.preisCent && <s>{euro(streichpreisCent)}</s>}{" "}
               <strong>nur {euro(preis.preisCent)}</strong>
-              {preis.geschwisterVon && <span className="preis-geschwister"> 🎁 Geschwisterpreis</span>}
+              {preis.geschwisterVon && <span className="preis-geschwister"> Geschwisterpreis</span>}
             </p>
           )}
           <div className="held-knoepfe">
             <a className="knopf-haupt held-knopf" href="#bestellen">Jetzt Video gestalten</a>
-            {beispielVideo.url && <a className="knopf-hell" href="#beispiel">▶ Beispiel ansehen</a>}
+            {beispielVideo.url && <a className="knopf-hell" href="#beispiel"><Symbol name="abspielen" groesse={16} /> Beispiel ansehen</a>}
           </div>
         </div>
       </header>
 
       <section className="schritte" aria-label="So funktioniert es">
-        <div><span>📝</span><strong>Formular ausfüllen</strong><small>in etwa 3 Minuten</small></div>
-        <div><span>🎬</span><strong>Film wird erstellt</strong><small>in {fertigIn}</small></div>
-        <div><span>💌</span><strong>Link per E-Mail</strong><small>anschauen &amp; herunterladen</small></div>
+        <div><Symbol name="stift" groesse={28} /><strong>Formular ausfüllen</strong><small>in etwa 3 Minuten</small></div>
+        <div><Symbol name="film" groesse={28} /><strong>Film wird erstellt</strong><small>in {fertigIn}</small></div>
+        <div><Symbol name="brief" groesse={28} /><strong>Link per E-Mail</strong><small>anschauen &amp; herunterladen</small></div>
       </section>
 
       <section className="abschnitt" aria-labelledby="momente-titel">
@@ -78,7 +79,7 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
         <h2 className="abschnitt-titel">Jetzt den Film für dein Kind gestalten</h2>
         <BestellFormular preisCent={preis.preisCent} geschwisterVon={preis.geschwisterVon} />
         <p className="datenschutz-kurz">
-          🔒 Deine Fotos werden nur für dieses Video verwendet und nach 30 Tagen automatisch gelöscht.
+          <Symbol name="schloss" groesse={15} /> Deine Fotos werden nur für dieses Video verwendet und nach 30 Tagen automatisch gelöscht.
         </p>
       </section>
 

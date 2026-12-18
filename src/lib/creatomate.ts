@@ -374,16 +374,22 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     // Videodatei gelesen, springt bei Creatomate das Bild mit, wenn der Ton an eine andere Stelle springt.
     const quelle = filmAdresse(tonDatei(g.szene.nr), clip.tonQuelle);
     const letzte = i === geplant.length - 1;
+    // Sanfte Musikübergänge: Der Ton einer Szene beginnt etwas vor ihrem Bild und wird lange
+    // eingeblendet, während der Ton der vorigen Szene lange ausklingt. So überlagern sich beide
+    // Musiken ein paar Sekunden, statt dass die eine abbricht und die andere neu anfängt.
+    const art = g.szene.uebergang ?? "blende";
+    const vorlauf = i === 0 || art === "schwarz" ? 0 : art === "schnitt" ? 0.6 : 1.2;
+    const tonStart = Math.max(0, g.start - vorlauf);
     const nachhall = letzte ? 0 : g.schwarzAus ? 0.5 : 0.8;
     let tonEnde = Math.min(gesamt, g.start + g.dauer + nachhall);
     // Kurzer Nachhall über das Clipende hinaus lohnt keinen zweiten Abschnitt
-    if (tonEnde - (g.start + g.clipDauer) < 1.5) tonEnde = Math.min(tonEnde, g.start + g.clipDauer);
-    const einblendTon = i === 0 ? 1.2 : Math.max(0.6, g.einblende);
-    const ausblendTon = letzte ? 2 : g.schwarzAus ? g.schwarzAus + 0.5 : 1.2;
+    if (tonEnde - (tonStart + g.clipDauer) < 1.5) tonEnde = Math.min(tonEnde, tonStart + g.clipDauer);
+    const einblendTon = i === 0 ? 1.2 : vorlauf ? 2.5 : Math.max(0.6, g.einblende);
+    const ausblendTon = letzte ? 2 : g.schwarzAus ? g.schwarzAus + 0.5 : 2.5;
 
     // Abschnitte: erst der Clip von vorn, bei Verlängerung weiter mit dem Ton ab Sekunde 0.5 (überblendet)
     const kreuz = 1.5;
-    let a = g.start;
+    let a = tonStart;
     const clipAb = g.szene.clipAb ?? 0;
     let quelleAb = clipAb;
     let erster = true;
@@ -396,11 +402,16 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
         const von = n === 0 ? 0 : Math.max(0, st.von - ueber / 2);
         const bis = n === stuecke.length - 1 ? b - a : Math.min(b - a, st.bis + ueber / 2);
         if (bis - von < 0.1) return;
+        const lang = bis - von;
+        const rein = n === 0 ? (erster ? einblendTon : kreuz) : ueber;
+        const raus = n < stuecke.length - 1 ? ueber : weiter ? kreuz : ausblendTon;
+        // Blenden dürfen zusammen nicht länger sein als das Stück selbst
+        const faktor = Math.min(1, lang / (rein + raus));
         elemente.push({
           type: "audio", track: tonSpur + (tonNr++ % 6), source: quelle, time: r2(a + von), duration: r2(bis - von),
           trim_start: r2(quelleAb + von), trim_duration: r2(bis - von), volume: st.wert,
-          audio_fade_in: n === 0 ? (erster ? einblendTon : kreuz) : ueber,
-          audio_fade_out: n < stuecke.length - 1 ? ueber : weiter ? kreuz : ausblendTon,
+          audio_fade_in: r2(rein * faktor),
+          audio_fade_out: r2(raus * faktor),
         });
       });
       if (!weiter) break;

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { euro, geschwisterpreisCent } from "@/config/preise";
+import { Symbol } from "@/components/Symbol";
 
 type Stand = {
   status: "wartet_auf_zahlung" | "neu" | "in_arbeit" | "kopiere" | "fertig" | "fehler" | "unbekannt";
@@ -36,7 +37,7 @@ function ErneutBezahlen({ id, preisCent }: { id: string; preisCent?: number | nu
   return (
     <>
       <button type="button" className="knopf-haupt" onClick={bezahlen} disabled={laedt}>
-        {laedt ? "Einen Moment…" : `💳 Jetzt bezahlen${preisCent ? ` – ${euro(preisCent)}` : ""}`}
+        {laedt ? "Einen Moment…" : `Jetzt bezahlen${preisCent ? ` – ${euro(preisCent)}` : ""}`}
       </button>
       {fehler && <p className="server-fehler" role="alert">{fehler}</p>}
     </>
@@ -75,7 +76,7 @@ export default function VideoStatus({ id, abgebrochen = false }: { id: string; a
   if (stand.status === "unbekannt") {
     return (
       <section className="karte danke">
-        <p className="danke-symbol" aria-hidden>🔍</p>
+        <p className="danke-symbol"><Symbol name="stern" groesse={56} /></p>
         <h1>Video nicht gefunden</h1>
         <p>Dieses Video gibt es nicht (mehr). Videos werden nach 30 Tagen automatisch gelöscht.</p>
         <Link href="/" className="knopf-haupt">Zur Startseite</Link>
@@ -86,11 +87,11 @@ export default function VideoStatus({ id, abgebrochen = false }: { id: string; a
   if (stand.status === "wartet_auf_zahlung") {
     // Direkt nach der Zahlung kurz warten, bis Stripe sie bestätigt hat
     if (!abgebrochen && zahlungsVersuche < 10) {
-      return <section className="karte danke"><p className="danke-symbol wackeln" aria-hidden>💳</p><p>Zahlung wird bestätigt…</p></section>;
+      return <section className="karte danke"><p className="danke-symbol wackeln"><Symbol name="laden" groesse={48} /></p><p>Zahlung wird bestätigt…</p></section>;
     }
     return (
       <section className="karte danke">
-        <p className="danke-symbol" aria-hidden>🎅</p>
+        <p className="danke-symbol"><Symbol name="stern" groesse={56} /></p>
         <h1>Fast geschafft!</h1>
         <p>
           {abgebrochen ? "Die Bezahlung wurde abgebrochen. " : "Wir haben noch keine Zahlung erhalten. "}
@@ -105,7 +106,7 @@ export default function VideoStatus({ id, abgebrochen = false }: { id: string; a
   if (stand.status === "fehler") {
     return (
       <section className="karte danke">
-        <p className="danke-symbol" aria-hidden>😔</p>
+        <p className="danke-symbol"><Symbol name="stern" groesse={56} /></p>
         <h1>Da ist etwas schiefgegangen</h1>
         <p>Die Wichtel konnten das Video leider nicht fertigstellen. Bitte melde dich bei uns, wir kümmern uns darum.</p>
       </section>
@@ -116,13 +117,13 @@ export default function VideoStatus({ id, abgebrochen = false }: { id: string; a
     const datum = stand.loeschenAm ? new Date(stand.loeschenAm).toLocaleDateString("de-DE") : null;
     return (
       <section className="karte video-fertig">
-        <h1>🎄 Das Video für {stand.vorname} ist fertig!</h1>
+        <h1>Das Video für {stand.vorname} ist fertig!</h1>
         <video src={stand.videoUrl} controls playsInline preload="metadata" className="video-player" />
         <a href={stand.downloadUrl ?? stand.videoUrl} download className="knopf-haupt">⬇️ Video herunterladen</a>
         {datum && <p className="hinweis">Bitte lade das Video bis zum {datum} herunter. Danach wird es aus Datenschutzgründen automatisch gelöscht.</p>}
         {stand.geschwisterBis && new Date(stand.geschwisterBis) > new Date() && (
           <div className="geschwister-box">
-            <strong>👧👦 Noch ein Kind in der Familie?</strong>
+            <strong>Noch ein Kind in der Familie?</strong>
             <p>Jedes weitere Video kostet nur <strong>{euro(geschwisterpreisCent)}</strong> (bis zum {new Date(stand.geschwisterBis).toLocaleDateString("de-DE")}).</p>
             <Link href={`/?geschwister=${id}#bestellen`} className="knopf-zweit">Video für Geschwister bestellen</Link>
           </div>
@@ -133,7 +134,7 @@ export default function VideoStatus({ id, abgebrochen = false }: { id: string; a
 
   return (
     <section className="karte danke">
-      <p className="danke-symbol wackeln" aria-hidden>🎅</p>
+      <p className="danke-symbol wackeln"><Symbol name="stern" groesse={56} /></p>
       <h1>Vielen Dank!</h1>
       <p>
         {stand.status === "neu"

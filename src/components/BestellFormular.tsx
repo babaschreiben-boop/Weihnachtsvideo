@@ -15,6 +15,7 @@ import {
 import { verkleinereFoto } from "@/lib/foto";
 import NamenAnhoeren from "@/components/NamenAnhoeren";
 import { euro, steuerHinweis, streichpreisCent } from "@/config/preise";
+import { Symbol } from "@/components/Symbol";
 
 type FotoState = Partial<Record<FotoFeld, { datei: Blob; vorschau: string }>>;
 
@@ -224,7 +225,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
                 ) : (
                   <label className="foto-upload">
                     <input type="file" accept="image/*" onChange={(e) => waehleFoto(feld, e.target.files?.[0])} />
-                    <span className="foto-symbol" aria-hidden>{ladeFoto === feld ? "⏳" : "📷"}</span>
+                    <Symbol name={ladeFoto === feld ? "laden" : "kamera"} groesse={30} className="foto-symbol" />
                     <span>{ladeFoto === feld ? "Wird geladen…" : pflicht ? "Foto auswählen" : "Foto auswählen oder leer lassen"}</span>
                   </label>
                 )}
@@ -248,13 +249,13 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
 
       {/* ---------- Vorschau ---------- */}
       <section className="karte vorschau">
-        <h2>📜 So spricht der Weihnachtsmann</h2>
+        <h2><Symbol name="buch" groesse={22} /> So spricht der Weihnachtsmann</h2>
         <p className="hinweis">Diese Vorschau aktualisiert sich, während du auswählst.</p>
         <ol className="skript">
           {skript.map((s) => (
             <li key={s.id}>
               {s.text}
-              {s.foto && <span className="skript-foto"> 🖼️ Foto wird gezeigt</span>}
+              {s.foto && <span className="skript-foto"> · mit Foto</span>}
             </li>
           ))}
         </ol>
@@ -325,7 +326,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
 
       {preisCent !== null && (
         <div className="preis-box">
-          {geschwisterVon && <p className="preis-geschwister">🎁 Geschwisterpreis</p>}
+          {geschwisterVon && <p className="preis-geschwister">Geschwisterpreis</p>}
           <p className="preis">
             {streichpreisCent && streichpreisCent > preisCent && (
               <s aria-label={`statt ${euro(streichpreisCent)}`}>{euro(streichpreisCent)}</s>
@@ -340,8 +341,8 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
         {sendet
           ? "Wird gesendet…"
           : preisCent !== null
-            ? `🎅 Zahlungspflichtig bestellen – ${euro(preisCent)}`
-            : "🎅 Video bestellen"}
+            ? `Zahlungspflichtig bestellen – ${euro(preisCent)}`
+            : "Video bestellen"}
       </button>
       {preisCent !== null && <p className="hinweis zentriert">Sichere Bezahlung über Stripe: Karte, Apple Pay, Google Pay u. v. m. Rabattcode im nächsten Schritt.</p>}
     </form>

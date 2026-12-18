@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { namenVorschauText } from "@/config/optionen";
+import { Symbol } from "@/components/Symbol";
 
 type Zustand = "bereit" | "laedt" | "spielt";
 
@@ -97,7 +98,7 @@ export default function NamenAnhoeren({ name }: { name: string }) {
         disabled={zustand === "laedt"}
         aria-label={zustand === "spielt" ? "Hörprobe stoppen" : "Namen vom Weihnachtsmann anhören"}
       >
-        <span aria-hidden>{zustand === "laedt" ? "⏳" : zustand === "spielt" ? "■" : "▶"}</span>
+        <Symbol name={zustand === "laedt" ? "laden" : zustand === "spielt" ? "halt" : "abspielen"} groesse={16} />
         {zustand === "laedt" ? "Lädt…" : zustand === "spielt" ? "Stopp" : "Anhören"}
       </button>
       {meldung && <p className="hinweis anhoeren-meldung" role="status">{meldung}</p>}

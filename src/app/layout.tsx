@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Playfair_Display, Source_Sans_3 } from "next/font/google";
+import { Jost, Manrope } from "next/font/google";
 import "./globals.css";
 
-const ueberschrift = Playfair_Display({ subsets: ["latin"], variable: "--schrift-titel", display: "swap" });
-const text = Source_Sans_3({ subsets: ["latin"], variable: "--schrift-text", display: "swap" });
+const ueberschrift = Jost({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--schrift-titel", display: "swap" });
+const text = Manrope({ subsets: ["latin"], variable: "--schrift-text", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Persönliche Videobotschaft vom Weihnachtsmann",
