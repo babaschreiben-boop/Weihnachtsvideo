@@ -281,7 +281,7 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     }
 
     // Länge: mindestens der Clip
-    const clipLaenge = clip.dauer - (szene.clipAb ?? 0);
+    const clipLaenge = (szene.clipBis ?? clip.dauer) - (szene.clipAb ?? 0);
     let dauer = clipLaenge + (szene.extraSekunden ?? 0);
     // "halten"-Szenen bis der Satz zu Ende ist – aber höchstens so lange, wie der Clip in Zeitlupe
     // (halbe Geschwindigkeit) läuft. Spricht der Weihnachtsmann noch länger, erzählt er einfach
@@ -291,7 +291,7 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
       dauer = Math.max(dauer, Math.min(hoechstens, letztesEnde + stimmeNachlauf + ausgang + schwarzAus - start));
     }
     // Ein Satz soll nie erst nach dem Ende seiner Szene beginnen
-    if (letzterStart > 0) dauer = Math.max(dauer, letzterStart + 1.5 + ausgang - start);
+    if (letzterStart > 0 && !szene.saetzeDuerfenWeiterlaufen) dauer = Math.max(dauer, letzterStart + 1.5 + ausgang - start);
 
     geplant.push({ szene, start: r2(start), dauer: r2(dauer), clipDauer: clipLaenge, einblende, schwarzAus, ersterSatz });
     ende = start + dauer;

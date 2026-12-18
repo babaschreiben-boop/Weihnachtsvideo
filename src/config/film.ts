@@ -59,6 +59,10 @@ export type FilmSzene = {
   sprechfreiAb?: number;
   /** Den Clip erst ab dieser Sekunde zeigen (Anfang abschneiden) */
   clipAb?: number;
+  /** Sätze dürfen erst in der nächsten Szene beginnen (statt die Szene mit einem Standbild zu verlängern) */
+  saetzeDuerfenWeiterlaufen?: boolean;
+  /** Den Clip nur bis zu dieser Sekunde zeigen (Ende abschneiden) */
+  clipBis?: number;
   /** Nie in Zeitlupe abspielen (bei Verlängerung bleibt das letzte Bild stehen) */
   keineZeitlupe?: boolean;
   /** Bei "halten": Clip höchstens um diesen Faktor verlangsamen (Standard 2 = halbe Geschwindigkeit) */
@@ -116,12 +120,13 @@ export const film: FilmSzene[] = [
   { nr: "24", titel: "Im Stall" },
   { nr: "25", titel: "Ratlos" },
   { nr: "26", titel: "Flockes Idee", saetze: ["idee"] },
-  // Höchstens leicht verlangsamt (keine auffällige Zeitlupe); was länger gesprochen wird, läuft in Szene 28 weiter
-  { nr: "27", titel: "Die Worte", saetze: ["nachricht"], halten: true, hoechstensDehnen: 1.25 },
+  // Nur bis Sekunde 4,8: danach verwandelt die KI im Clip selbst die Form des Sterns.
+  // Die Worte an das Kind laufen in Szene 28 weiter, während der Stern aufleuchtet.
+  { nr: "27", titel: "Die Worte", saetze: ["nachricht"], clipBis: 4.8, halten: true, hoechstensDehnen: 1.3, saetzeDuerfenWeiterlaufen: true },
   // Mit Lichtblitz: der Stern in Clip 28 sieht etwas anders aus als in Clip 27 – so wirkt es wie Zauberei
-  { nr: "28", titel: "Der Stern leuchtet!", uebergang: "licht", saetze: ["stern-an"] },
-  { nr: "29", titel: "Der Weg zu dir (mit Hausfoto)", saetze: ["zuhause"], halten: true, einblendung: { art: "kugel-foto" }, nurMitFoto: "zuhause" },
-  { nr: "29b", titel: "Der Weg zu dir (ohne Hausfoto)", saetze: ["zuhause"], halten: true, nurOhneFoto: "zuhause" },
+  { nr: "28", titel: "Der Stern leuchtet!", uebergang: "licht", saetze: ["stern-an"], halten: true, hoechstensDehnen: 1.3, saetzeDuerfenWeiterlaufen: true },
+  { nr: "29", titel: "Der Weg zu dir (mit Hausfoto)", saetze: ["zuhause"], halten: true, hoechstensDehnen: 1.6, einblendung: { art: "kugel-foto" }, nurMitFoto: "zuhause" },
+  { nr: "29b", titel: "Der Weg zu dir (ohne Hausfoto)", saetze: ["zuhause"], halten: true, hoechstensDehnen: 1.6, nurOhneFoto: "zuhause" },
 
   // ---------- AKT 4 und FINALE ----------
   { nr: "30", titel: "Die Werkstatt", uebergang: "schwarz", saetze: ["herzenswunsch"] },

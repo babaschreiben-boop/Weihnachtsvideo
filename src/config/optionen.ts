@@ -37,7 +37,7 @@ export const erzaehlung = {
   sternGold: "Dafür bekommst du einen goldenen Stern in mein Buch.",
   alarm: "Doch hör nur, wie es weiterging: Plötzlich läuteten alle Glocken am Nordpol!",
   sternAus: "Der Weihnachtsstern an meinem Schlitten war erloschen! Ohne ihn finde ich an Heiligabend kein einziges Kind.",
-  idee: "Da zupfte mich Flocke, mein kleinster Wichtel, am Mantel. Und mir fiel es wieder ein: Der Weihnachtsstern leuchtet nur, wenn er etwas ganz Wunderbares hört. Etwas über ein ganz besonderes Kind.",
+  idee: "Da zupfte mich Flocke am Mantel. Und mir fiel es wieder ein: Der Stern leuchtet nur, wenn er etwas Wunderbares hört. Über ein ganz besonderes Kind.",
   sternAn: "Und schau nur! Er leuchtete so hell wie noch nie. Wegen dir, {name}!",
 };
 

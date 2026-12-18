@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "film-hochladen": "node --env-file=.env.local scripts/film-hochladen.mjs"
+    "film-hochladen": "node --env-file=.env.local scripts/film-hochladen.mjs",
+    "satz-aufnehmen": "node --env-file=.env.local scripts/satz-aufnehmen.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
