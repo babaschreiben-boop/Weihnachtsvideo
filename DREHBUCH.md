@@ -390,9 +390,9 @@ Probeszene (Szene 9, Muse Video 2.0, 8 s, 8 Credits): Job `0935220f-5161-4898-9e
 Die Eule deshalb nur per Text beschreiben. Bei Flocke immer „live-action, real child actor, not animated“ dazuschreiben, sonst wird er zur Trickfigur.
 Blockierte Versuche kosten keine Credits.
 
-## Filmmusik (ElevenLabs Music über Higgsfield, ohne Gesang)
+## Filmmusik (ElevenLabs Music über Higgsfield, ohne Gesang) – nur Reserve
 
-Ein eigenes Stück pro Akt. Es beginnt mit dem Akt und wird am Aktende ausgeblendet. Unter der Stimme läuft es leiser.
+*Wird derzeit nicht verwendet: Der Originalton der Clips klang besser.* Ein eigenes Stück pro Akt. Es beginnt mit dem Akt und wird am Aktende ausgeblendet. Unter der Stimme läuft es leiser.
 
 | Akt | Stimmung | Higgsfield-ID |
 |---|---|---|
@@ -404,7 +404,7 @@ Ein eigenes Stück pro Akt. Es beginnt mit dem Akt und wird am Aktende ausgeblen
 
 ## Übergänge
 
-- **Der eigene Ton der Videoclips bleibt aus.** Das Videomodell legt teils eigene Musik unter die Szenen; die würde mit unserer Filmmusik kollidieren.
+- **Ton:** Wir verwenden den Originalton der Videoclips (Musik und Geräusche, die das Videomodell selbst erzeugt). Der hat am besten gefallen. Unter der Stimme wird er leiser gedreht.
 
 - Innerhalb eines Akts: weiche Überblendung (1 Sekunde)
 - Zwischen den Akten: kurz durch Schwarz abblenden (1,4 Sekunden)
