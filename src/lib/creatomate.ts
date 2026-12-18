@@ -204,7 +204,7 @@ function einblendungen(e: Einblendung, fotos: Partial<Record<string, string>>, k
 
 /* ---------- Zeitplan ---------- */
 
-type Ton = { url?: string; start: number; dauer: number; lautstaerke: string; sprichtVon?: number; sprichtBis?: number };
+type Ton = { url?: string; start: number; dauer: number; lautstaerke: string };
 
 type Geplant = {
   szene: FilmSzene;
@@ -280,15 +280,6 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
       stimmeEnde = Math.max(stimmeEnde, letztesEnde);
     }
 
-    // Clip mit Lippenbewegung: sein eigener Ton ist die Stimme, genau zum Bild
-    if (szene.festeStimme) {
-      const { von, bis } = szene.festeStimme;
-      toene.push({ url: filmAdresse(tonDatei(szene.nr), clip.tonQuelle), start, dauer: clip.dauer, lautstaerke: "100%", sprichtVon: start + von, sprichtBis: start + bis });
-      letztesEnde = start + bis;
-      frei = Math.max(frei, letztesEnde + stimmeAbstand);
-      stimmeEnde = Math.max(stimmeEnde, letztesEnde);
-    }
-
     // Länge: mindestens der Clip
     const clipLaenge = (szene.clipBis ?? clip.dauer) - (szene.clipAb ?? 0);
     let dauer = clipLaenge + (szene.extraSekunden ?? 0);
@@ -307,7 +298,7 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
   });
 
   // Zeiten, in denen gesprochen wird (dann ist der Originalton leiser)
-  const sprechZeiten = toene.map((t) => [t.sprichtVon ?? t.start, t.sprichtBis ?? t.start + t.dauer] as const);
+  const sprechZeiten = toene.map((t) => [t.start, t.start + t.dauer] as const);
 
   // Gesamtlänge: Bild oder Stimme, was länger ist
   const gesamt = r2(Math.max(ende, ...toene.map((t) => t.start + t.dauer + 1)));

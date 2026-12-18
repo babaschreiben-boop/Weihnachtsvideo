@@ -46,9 +46,8 @@ export const begruessung = "Hallo {name}!";
 
 /**
  * Danach sieht man den Weihnachtsmann im Sessel, er schaut in die Kamera und sagt diesen Satz.
- * Dieser Satz ist fest im Clip 09 eingebaut (Aufnahme mit Lippenbewegung, erstellt mit
- * scripts/satz-aufnehmen.mjs) und wird NICHT pro Bestellung neu gesprochen.
- * Wer ihn ändert, muss die Aufnahme und die Lippenbewegung neu machen.
+ * Achtung: Er soll später als feste Aufnahme mit Lippenbewegung kommen
+ * (siehe scripts/satz-aufnehmen.mjs) – dort steht derselbe Satz. Beide gleich halten!
  */
 export const vorstellung =
   "Hier spricht der Weihnachtsmann, direkt vom Nordpol. Heute erzähle ich dir eine ganz besondere Geschichte. Denn sie handelt von dir.";
