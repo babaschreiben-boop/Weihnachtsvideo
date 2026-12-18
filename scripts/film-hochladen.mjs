@@ -36,15 +36,17 @@ async function hochladen(name, daten, typ) {
   if (!test.ok) throw new Error(`${name} ist hochgeladen, aber nicht öffentlich erreichbar (${test.status}). Ist der Speicher "vorlagen" öffentlich (Public)?`);
 }
 
-/** Bringt den Ton eines Clips auf die gemeinsame Lautstärke (Bild bleibt unverändert) */
-async function lautstaerkeAnpassen(video, db) {
-  if (!db) return video;
+/**
+ * Macht aus einem Clip die Tondatei (MP3) und bringt sie auf die gemeinsame Lautstärke.
+ * Der Film liest den Ton aus dieser eigenen Datei, nicht aus dem Video.
+ */
+async function tonAusClip(video, db) {
   const ordner = await mkdtemp(join(tmpdir(), "film-"));
   try {
     const ein = join(ordner, "ein.mp4");
-    const aus = join(ordner, "aus.mp4");
+    const aus = join(ordner, "ton.mp3");
     await writeFile(ein, video);
-    await ausfuehren(ffmpeg, ["-v", "error", "-y", "-i", ein, "-c:v", "copy", "-af", `volume=${db}dB,alimiter=limit=0.9:level=disabled`, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", aus]);
+    await ausfuehren(ffmpeg, ["-v", "error", "-y", "-i", ein, "-vn", "-af", `volume=${db}dB,alimiter=limit=0.9:level=disabled`, "-ar", "48000", "-c:a", "libmp3lame", "-b:a", "192k", aus]);
     return new Uint8Array(await readFile(aus));
   } finally {
     await rm(ordner, { recursive: true, force: true });
@@ -59,17 +61,18 @@ const clips = Object.entries(liste.clips);
 let n = 0;
 for (const [nr, clip] of clips) {
   n++;
-  if (nurFehlende && schonDa.has(clip.datei)) {
+  const tonName = `szene-${nr}-ton.mp3`;
+  if (nurFehlende && schonDa.has(clip.datei) && schonDa.has(tonName)) {
     console.log(`⏭️  ${n}/${clips.length} Szene ${nr} ist schon da`);
     continue;
   }
   process.stdout.write(`⬇️  ${n}/${clips.length} Szene ${nr} wird geladen … `);
   const antwort = await fetch(clip.quelle.startsWith("https://") ? clip.quelle : liste.higgsfieldBasis + clip.quelle);
   if (!antwort.ok) throw new Error(`Szene ${nr} konnte nicht von Higgsfield geladen werden (${antwort.status})`);
-  const roh = new Uint8Array(await antwort.arrayBuffer());
-  const daten = await lautstaerkeAnpassen(roh, clip.lautstaerkeDb ?? 0);
-  process.stdout.write(`${(daten.length / 1024 / 1024).toFixed(1)} MB, hochladen … `);
-  await hochladen(clip.datei, daten, "video/mp4");
+  const video = new Uint8Array(await antwort.arrayBuffer());
+  process.stdout.write(`${(video.length / 1024 / 1024).toFixed(1)} MB, hochladen … `);
+  await hochladen(clip.datei, video, "video/mp4");
+  await hochladen(tonName, await tonAusClip(video, clip.lautstaerkeDb ?? 0), "audio/mpeg");
   console.log("✅");
 }
 

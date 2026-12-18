@@ -120,10 +120,10 @@ export const film: FilmSzene[] = [
 
 /* ---------- Clips ---------- */
 
-export type Clip = { datei: string; quelle: string; dauer: number };
+export type Clip = { datei: string; quelle: string; dauer: number; tonQuelle?: string };
 
 export function clipVon(nr: FilmSzene["nr"]): Clip {
-  return clipListe.clips[nr];
+  return clipListe.clips[nr] as Clip;
 }
 
 /** Ordner in Supabase (öffentlicher Speicher "vorlagen") */
@@ -142,6 +142,9 @@ export function filmAdresse(datei: string, quelle?: string): string {
 
 /** Standbild (letztes Bild) einer Szene, z. B. "szene-32-ende.jpg" (für alle Szenen vorhanden) */
 export const standbildDatei = (nr: string) => `szene-${nr}-ende.jpg`;
+
+/** Tondatei einer Szene (Originalton, auf gleiche Lautstärke gebracht), z. B. "szene-08-ton.mp3" */
+export const tonDatei = (nr: string) => `szene-${nr}-ton.mp3`;
 
 /* ---------- Ton ---------- */
 

@@ -22,6 +22,7 @@ import {
   film,
   filmAdresse,
   standbildDatei,
+  tonDatei,
   stimmeAbstand,
   stimmeNachlauf,
   stimmeVorlauf,
@@ -301,10 +302,14 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
   let tonNr = 0;
   geplant.forEach((g, i) => {
     const clip = clipVon(g.szene.nr);
-    const quelle = filmAdresse(clip.datei, clip.quelle);
+    // Der Ton kommt aus einer eigenen Tondatei (nicht aus dem Video). Würde er aus derselben
+    // Videodatei gelesen, springt bei Creatomate das Bild mit, wenn der Ton an eine andere Stelle springt.
+    const quelle = filmAdresse(tonDatei(g.szene.nr), clip.tonQuelle);
     const letzte = i === geplant.length - 1;
     const nachhall = letzte ? 0 : g.schwarzAus ? 0.5 : 0.8;
-    const tonEnde = Math.min(gesamt, g.start + g.dauer + nachhall);
+    let tonEnde = Math.min(gesamt, g.start + g.dauer + nachhall);
+    // Kurzer Nachhall über das Clipende hinaus lohnt keinen zweiten Abschnitt
+    if (tonEnde - (g.start + g.clipDauer) < 1.5) tonEnde = Math.min(tonEnde, g.start + g.clipDauer);
     const einblendTon = i === 0 ? 1.2 : Math.max(0.6, g.einblende);
     const ausblendTon = letzte ? 2 : g.schwarzAus ? g.schwarzAus + 0.5 : 1.2;
 
