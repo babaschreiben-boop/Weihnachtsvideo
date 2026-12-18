@@ -18,10 +18,11 @@ import clipListe from "./film-clips.json";
 export type Uebergang =
   | "blende" // weiche Überblendung
   | "schwarz" // kurz durch Schwarz (zwischen den Akten)
-  | "schnitt"; // schneller Schnitt (Witz-Momente)
+  | "schnitt" // schneller Schnitt (Witz-Momente)
+  | "licht"; // Überblendung mit hellem Lichtblitz (Zauber-Momente)
 
 /** Dauer der Übergänge in Sekunden */
-export const uebergangDauer: Record<Uebergang, number> = { blende: 1.0, schwarz: 0.7, schnitt: 0.25 };
+export const uebergangDauer: Record<Uebergang, number> = { blende: 1.0, schwarz: 0.7, schnitt: 0.25, licht: 1.2 };
 
 /**
  * Was eingeblendet wird. Positionen in % des Bildes (Mitte des Elements),
@@ -56,6 +57,10 @@ export type FilmSzene = {
    * 0 = in der ganzen Szene nicht sprechen.
    */
   sprechfreiAb?: number;
+  /** Den Clip erst ab dieser Sekunde zeigen (Anfang abschneiden) */
+  clipAb?: number;
+  /** Nie in Zeitlupe abspielen (bei Verlängerung bleibt das letzte Bild stehen) */
+  keineZeitlupe?: boolean;
   /** So viele Sekunden wird die Szene mindestens verlängert (z. B. damit man den Anhänger lesen kann) */
   extraSekunden?: number;
   einblendung?: Einblendung;
@@ -68,13 +73,16 @@ export type FilmSzene = {
 export const film: FilmSzene[] = [
   // ---------- PROLOG: Der Flug zum Nordpol ----------
   { nr: "01", titel: "Sternenhimmel" },
-  { nr: "02", titel: "Über das Eismeer" },
+  // Der Weihnachtsmann begrüßt das Kind schon während des Flugs
+  { nr: "02", titel: "Über das Eismeer", saetze: ["begruessung"] },
   { nr: "03", titel: "Die Eisbären" },
   { nr: "04", titel: "Die Rentierherde" },
   { nr: "05", titel: "Durch die Berge" },
-  { nr: "06", titel: "Das Dorf", saetze: ["es-war-einmal"] },
-  { nr: "07", titel: "Filmtitel", saetze: ["werkstatt"], einblendung: { art: "titel" } },
-  { nr: "08", titel: "Hinein in die Werkstatt", saetze: ["begruessung"] },
+  // Erst das Dorf von weitem mit dem Titel, dann näher heran zu den Wichteln
+  { nr: "07", titel: "Filmtitel", saetze: ["es-war-einmal"], einblendung: { art: "titel" } },
+  // Clip 06 erst ab Sekunde 3: vorher zoomt er schnell heran und die Wichtel tauchen aus dem Nichts auf
+  { nr: "06", titel: "Das Dorf", saetze: ["werkstatt"], clipAb: 3 },
+  { nr: "08", titel: "Hinein in die Werkstatt" },
   // Der Weihnachtsmann liest, schaut dann auf und lächelt in die Kamera (dabei spricht er nicht)
   { nr: "09", titel: "Der Weihnachtsmann", sprechfreiAb: 2.5 },
 
@@ -102,14 +110,15 @@ export const film: FilmSzene[] = [
   { nr: "25", titel: "Ratlos" },
   { nr: "26", titel: "Flockes Idee", saetze: ["idee"] },
   { nr: "27", titel: "Die Worte", saetze: ["nachricht"], halten: true },
-  { nr: "28", titel: "Der Stern leuchtet!", saetze: ["stern-an"] },
+  // Mit Lichtblitz: der Stern in Clip 28 sieht etwas anders aus als in Clip 27 – so wirkt es wie Zauberei
+  { nr: "28", titel: "Der Stern leuchtet!", uebergang: "licht", saetze: ["stern-an"] },
   { nr: "29", titel: "Der Weg zu dir (mit Hausfoto)", saetze: ["zuhause"], halten: true, einblendung: { art: "kugel-foto" }, nurMitFoto: "zuhause" },
   { nr: "29b", titel: "Der Weg zu dir (ohne Hausfoto)", saetze: ["zuhause"], halten: true, nurOhneFoto: "zuhause" },
 
   // ---------- AKT 4 und FINALE ----------
   { nr: "30", titel: "Die Werkstatt", uebergang: "schwarz", saetze: ["herzenswunsch"] },
   { nr: "31", titel: "Die Werkbank", saetze: ["brief"], halten: true, einblendung: { art: "werkbank-foto" }, nurMitFoto: "brief" },
-  { nr: "32", titel: "Flocke schreibt", halten: true, extraSekunden: 3, einblendung: { art: "anhaenger" } },
+  { nr: "32", titel: "Flocke schreibt", halten: true, keineZeitlupe: true, extraSekunden: 3, einblendung: { art: "anhaenger" } },
   { nr: "33", titel: "Funkel darf nach vorn", saetze: ["empfehlung"] },
   { nr: "34", titel: "Abschied am Schlitten", saetze: ["abschied"] },
   { nr: "35", titel: "Abflug" },
@@ -120,7 +129,8 @@ export const film: FilmSzene[] = [
 
 /* ---------- Clips ---------- */
 
-export type Clip = { datei: string; quelle: string; dauer: number; tonQuelle?: string };
+/** zeitlupe: Clip liegt mit 48 Bildern pro Sekunde vor und darf ruckelfrei bis auf halbe Geschwindigkeit verlangsamt werden */
+export type Clip = { datei: string; quelle: string; dauer: number; tonQuelle?: string; zeitlupe?: boolean };
 
 export function clipVon(nr: FilmSzene["nr"]): Clip {
   return clipListe.clips[nr] as Clip;

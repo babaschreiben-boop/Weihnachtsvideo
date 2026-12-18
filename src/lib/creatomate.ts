@@ -121,6 +121,25 @@ function ovalFoto(foto: string, x: number, y: number, breite: number, hoehe: num
   };
 }
 
+/** Foto in ovalem Goldrahmen (für die Seite im goldenen Buch). x/y/breite/hoehe = Außenmaß in % */
+function goldOval(foto: string, x: number, y: number, breite: number, hoehe: number): El {
+  const w = (breite / 100) * videoBreite;
+  const h = (hoehe / 100) * videoHoehe;
+  const innen = (d: number) => ({ x: "50%", y: "50%", width: prozent(((w - 2 * d) / w) * 100), height: prozent(((h - 2 * d) / h) * 100) });
+  const e = Math.min(w, h) / 100;
+  return {
+    type: "composition", x: prozent(x), y: prozent(y), width: prozent(breite), height: prozent(hoehe),
+    shadow_color: "rgba(60,30,0,0.45)", shadow_blur: "2 vmin",
+    elements: [
+      { type: "shape", track: 1, path: ELLIPSE, fill_color: "#7a5a1c", ...innen(0) },
+      { type: "shape", track: 2, path: ELLIPSE, fill_color: "#d8b04a", ...innen(e * 1.5) },
+      { type: "shape", track: 3, path: ELLIPSE, fill_color: "#f3dc8e", ...innen(e * 3.5) },
+      { type: "shape", track: 4, path: ELLIPSE, fill_color: "#a87c26", ...innen(e * 4.8) },
+      { type: "composition", track: 5, ...innen(e * 6), elements: ovalFoto(foto, 50, 50, 100, 100).elements },
+    ],
+  };
+}
+
 function schrift(text: string, x: number, y: number, breite: number, hoehe: number, schriftart: string, groesse: number, farbe: string, extra: El = {}): El {
   return {
     type: "text", text, x: prozent(x), y: prozent(y), width: prozent(breite), height: prozent(hoehe),
@@ -152,7 +171,8 @@ function einblendungen(e: Einblendung, fotos: Partial<Record<string, string>>, k
         abZeit(schrift(kind.vorname, 34, 38, 25, 16, "Great Vibes", 10, tinte), start, dauer, 1.2),
       ];
       if (kind.alter) el.push(abZeit(schrift(alterText(kind.alter), 34, 64, 22, 9, "Dancing Script", 5.5, tinte), start + 0.6, dauer, 1.2));
-      if (fotos.kind) el.push(abZeit(ovalFoto(fotos.kind, 66.1, 60, 12.6, 29.5), start, dauer, 1.2));
+      // Größer als der gemalte Rahmen im Buch: eigener goldener Ovalrahmen deckt ihn ab
+      if (fotos.kind) el.push(abZeit(goldOval(fotos.kind, 66.1, 59.8, 19.6, 44.5), start, dauer, 1.2));
       return el;
     }
     case "brief-foto":
@@ -172,7 +192,7 @@ function einblendungen(e: Einblendung, fotos: Partial<Record<string, string>>, k
     case "werkbank-foto":
       return fotos.brief ? [abZeit(goldrahmen(fotos.brief, 50, 50, 24, 52, -3), ab, dauer)] : [];
     case "anhaenger":
-      return [abZeit(schrift(`Für ${kind.vorname}`, 50.2, 62, 30, 15, "Dancing Script", 8.5, "#7a1616"), standbildAb + 0.4, dauer, 1.2)];
+      return [abZeit(schrift(`Für ${kind.vorname}`, 50.2, 62, 30, 15, "Dancing Script", 8.5, "#7a1616"), Math.min(standbildAb + 0.4, dauer - 2.5), dauer, 1.2)];
     case "abspann":
       return [
         abZeit(schrift(`Frohe Weihnachten,\n${kind.vorname}!`, 50, 47, 84, 34, "Great Vibes", 11, gold, { line_height: "105%", shadow_color: "rgba(0,0,0,0.6)", shadow_blur: "2.5 vmin" }), 0.8, dauer, 1.8),
@@ -259,13 +279,20 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
       stimmeEnde = Math.max(stimmeEnde, letztesEnde);
     }
 
-    // Länge: mindestens der Clip; "halten"-Szenen bis der Satz zu Ende ist
-    let dauer = clip.dauer + (szene.extraSekunden ?? 0);
-    if (szene.halten && letztesEnde > 0) dauer = Math.max(dauer, letztesEnde + stimmeNachlauf + ausgang + schwarzAus - start);
+    // Länge: mindestens der Clip
+    const clipLaenge = clip.dauer - (szene.clipAb ?? 0);
+    let dauer = clipLaenge + (szene.extraSekunden ?? 0);
+    // "halten"-Szenen bis der Satz zu Ende ist – aber höchstens so lange, wie der Clip in Zeitlupe
+    // (halbe Geschwindigkeit) läuft. Spricht der Weihnachtsmann noch länger, erzählt er einfach
+    // über die nächste Szene weiter, statt dass das Bild stehen bleibt.
+    if (szene.halten && letztesEnde > 0) {
+      const hoechstens = Math.max(dauer, clip.zeitlupe && !szene.keineZeitlupe ? clipLaenge * 2 : clipLaenge);
+      dauer = Math.max(dauer, Math.min(hoechstens, letztesEnde + stimmeNachlauf + ausgang + schwarzAus - start));
+    }
     // Ein Satz soll nie erst nach dem Ende seiner Szene beginnen
     if (letzterStart > 0) dauer = Math.max(dauer, letzterStart + 1.5 + ausgang - start);
 
-    geplant.push({ szene, start: r2(start), dauer: r2(dauer), clipDauer: clip.dauer, einblende, schwarzAus, ersterSatz });
+    geplant.push({ szene, start: r2(start), dauer: r2(dauer), clipDauer: clipLaenge, einblende, schwarzAus, ersterSatz });
     ende = start + dauer;
   });
 
@@ -282,10 +309,13 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     // Ist die Szene länger als der Clip (weil der Weihnachtsmann noch spricht), läuft der Clip
     // in Zeitlupe (bis halbe Geschwindigkeit) – so steht das Bild nicht still. Erst wenn selbst
     // das nicht reicht, bleibt am Ende das letzte Bild stehen.
-    const tempo = Math.max(50, Math.min(100, Math.floor((clipDauer / dauer) * 100)));
+    // Zeitlupe nur mit Clips, die mit 48 Bildern pro Sekunde vorliegen (sonst ruckelt es)
+    const zeitlupe = clip.zeitlupe && !szene.keineZeitlupe;
+    const tempo = zeitlupe ? Math.max(50, Math.min(100, Math.floor((clipDauer / dauer) * 100))) : 100;
     const laufzeit = r2(clipDauer * (100 / tempo));
     const verlaengerung = r2(dauer - laufzeit);
     const video: El = { type: "video", track: 1, source: filmAdresse(clip.datei, clip.quelle), fit: "cover", time: 0, duration: r2(Math.min(dauer, laufzeit)), volume: "0%" };
+    if (szene.clipAb) video.trim_start = szene.clipAb;
     if (tempo < 100) video.speed = tempo;
     const elemente: El[] = [video];
 
@@ -318,10 +348,20 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     return { type: "composition", track: i + 2, time: start, duration: dauer, animations: animationen, elements: elemente };
   });
 
+  // Lichtblitz bei Übergängen "licht" (über allen Szenen)
+  const blitze: El[] = geplant
+    .filter((g) => g.szene.uebergang === "licht")
+    .map((g) => ({
+      type: "shape", track: kompositionen.length + 2, path: VOLL, x: "50%", y: "50%", width: "100%", height: "100%",
+      fill_color: "#fff1c9", time: r2(Math.max(0, g.start - 0.2)), duration: 2,
+      opacity: [{ time: 0, value: "0%" }, { time: 0.7, value: "90%" }, { time: 2, value: "0%" }],
+    }));
+
   const elemente: El[] = [
     // schwarzer Hintergrund
     { type: "shape", track: 1, time: 0, duration: gesamt, path: VOLL, fill_color: "#000000", x: "50%", y: "50%", width: "100%", height: "100%" },
     ...kompositionen,
+    ...blitze,
   ];
 
   // 4. Originalton der Szenen (Musik, Geräusche). Läuft über die Schnitte weich ineinander,
@@ -344,10 +384,11 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     // Abschnitte: erst der Clip von vorn, bei Verlängerung weiter mit dem Ton ab Sekunde 0.5 (überblendet)
     const kreuz = 1.5;
     let a = g.start;
-    let quelleAb = 0;
+    const clipAb = g.szene.clipAb ?? 0;
+    let quelleAb = clipAb;
     let erster = true;
     while (a < tonEnde - 0.1) {
-      const b = Math.min(tonEnde, a + g.clipDauer - quelleAb);
+      const b = Math.min(tonEnde, a + g.clipDauer - (quelleAb - clipAb));
       const weiter = b < tonEnde - 0.1;
       const stuecke = tonStuecke(sprechZeiten, a, b - a);
       stuecke.forEach((st, n) => {
@@ -364,7 +405,7 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
       });
       if (!weiter) break;
       a = b - kreuz;
-      quelleAb = 0.5;
+      quelleAb = clipAb + 0.5;
       erster = false;
     }
   });
@@ -384,7 +425,7 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     output_format: "mp4",
     width: videoBreite,
     height: videoHoehe,
-    frame_rate: 25,
+    frame_rate: 24, // wie die Clips (24 Bilder pro Sekunde) – sonst ruckelt es
     duration: gesamt,
     elements: elemente,
   };

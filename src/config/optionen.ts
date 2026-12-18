@@ -35,7 +35,7 @@ export const erzaehlung = {
   eule: "Vor ein paar Tagen, in einer stürmischen Nacht, flog eine Schneeeule zu mir. Sie hatte einen Brief dabei.",
   buch: "Dann habe ich mein goldenes Buch aufgeschlagen. Darin steht jedes Kind auf der ganzen Welt.",
   sternGold: "Dafür bekommst du einen goldenen Stern in mein Buch.",
-  alarm: "Doch plötzlich läuteten alle Glocken am Nordpol.",
+  alarm: "Doch hör nur, wie es weiterging: Plötzlich läuteten alle Glocken am Nordpol!",
   sternAus: "Der Weihnachtsstern an meinem Schlitten war erloschen! Ohne ihn finde ich an Heiligabend kein einziges Kind.",
   idee: "Da zupfte mich Flocke, mein kleinster Wichtel, am Mantel. Und mir fiel es wieder ein: Der Weihnachtsstern leuchtet nur, wenn er etwas ganz Wunderbares hört. Etwas über ein ganz besonderes Kind.",
   sternAn: "Und schau nur! Er leuchtete so hell wie noch nie. Wegen dir, {name}!",
