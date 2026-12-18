@@ -233,6 +233,14 @@ export function baueRenderScript(saetze: SzenenMedien[], fotoUrls: Partial<Recor
     const ausgang = naechsteArt === "schwarz" ? 0 : naechsteArt ? uebergangDauer[naechsteArt] : 0;
     const schwarzAus = naechsteArt === "schwarz" ? uebergangDauer.schwarz : !naechste ? 2 : 0;
 
+    // Fester Ton der Szene (z. B. der Wichtel ruft): der Weihnachtsmann spricht erst danach
+    if (szene.ton) {
+      const tonStart = start + szene.ton.ab;
+      toene.push({ url: filmAdresse(szene.ton.datei, szene.ton.quelle), start: tonStart, dauer: szene.ton.dauer, lautstaerke: szene.ton.lautstaerke ?? "100%" });
+      frei = Math.max(frei, tonStart + szene.ton.dauer + stimmeAbstand);
+      stimmeEnde = Math.max(stimmeEnde, tonStart + szene.ton.dauer);
+    }
+
     // Sätze dieser Szene einplanen
     let ersterSatz: number | undefined;
     let letzterStart = -1;
