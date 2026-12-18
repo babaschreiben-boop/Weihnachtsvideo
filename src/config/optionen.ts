@@ -103,7 +103,7 @@ export const lieblingsbeschaeftigungOptionen: Option[] = [
   { id: "roller", label: "Roller fahren", text: "Darin steht, dass du schon richtig gut Roller fährst. Fast so schnell wie mein Schlitten!" },
   { id: "laufrad", label: "Laufrad fahren", text: "Darin steht, dass du schon richtig gut Laufrad fährst. Fast so schnell wie mein Schlitten!" },
   { id: "backen", label: "Backen", text: "Darin steht, dass du so gerne in der Küche hilfst und backst. Vielleicht backst du mir ja ein paar Plätzchen?" },
-  { id: "kochen", label: "Kochen", text: "Darin steht, dass du so gerne in der Küche hilfst und kochst. Meine Wichtel hätten auch gern so einen Koch!" },
+  { id: "kochen", label: "Kochen", text: "Darin steht, dass du so gerne in der Küche hilfst und kochst. Meine Wichtel würden so gern mal mit dir kochen!" },
 ];
 
 /* ---------- Lob ---------- */
@@ -143,6 +143,7 @@ export const herzenswunschOptionen: Option[] = [
   { id: "kuscheltier", label: "Ein Kuscheltier", text: "Ich weiß auch, dass du dir ein Kuscheltier wünschst. Meine Wichtel geben sich ganz viel Mühe." },
   { id: "fahrrad", label: "Ein Fahrrad", text: "Ich weiß auch, dass du dir ein Fahrrad wünschst. Mal sehen, ob das auf meinen Schlitten passt!" },
   { id: "roller", label: "Ein Roller", text: "Ich weiß auch, dass du dir einen Roller wünschst. Mal sehen, ob der auf meinen Schlitten passt!" },
+  { id: "laufrad", label: "Ein Laufrad", text: "Ich weiß auch, dass du dir ein Laufrad wünschst. Mal sehen, ob das auf meinen Schlitten passt!" },
   { id: "bausteine", label: "Bausteine", text: "Ich weiß auch, dass du dir Bausteine wünschst. Meine Wichtel sortieren schon fleißig." },
   { id: "puppe", label: "Eine Puppe", text: "Ich weiß auch, dass du dir eine Puppe wünschst. Ich schaue mal, was ich tun kann." },
   { id: "spielfiguren", label: "Spielfiguren", text: "Ich weiß auch, dass du dir Spielfiguren wünschst. Ich schaue mal, was ich tun kann." },
