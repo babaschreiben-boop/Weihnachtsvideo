@@ -14,7 +14,7 @@ export default function Agb() {
       <h2>1. Anbieter und Geltungsbereich</h2>
       <p>
         Diese AGB gelten für alle Bestellungen über post-vom-nordpol.de. Anbieter ist Sebastian Tillmans,
-        Redlstraße 5, 12435 Berlin, E-Mail: santatalesvideo@gmail.com (siehe <Link href="/impressum">Impressum</Link>).
+        Rethelstr. 5, 12435 Berlin, E-Mail: santatalesvideo@gmail.com (siehe <Link href="/impressum">Impressum</Link>).
       </p>
 
       <h2>2. Leistung</h2>

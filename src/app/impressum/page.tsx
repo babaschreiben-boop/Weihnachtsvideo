@@ -7,7 +7,7 @@ export default function Impressum() {
       <h2>Angaben gemäß § 5 DDG</h2>
       <p>
         Sebastian Tillmans<br />
-        Redlstraße 5<br />
+        Rethelstr. 5<br />
         12435 Berlin
       </p>
       <h2>Kontakt</h2>
