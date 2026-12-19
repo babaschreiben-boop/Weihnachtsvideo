@@ -137,10 +137,31 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
     });
   }
 
+  const [schritt, setSchritt] = useState(1);
+  function wechseln(ziel: number) {
+    setServerFehler("");
+    setFehler({});
+    setSchritt(ziel);
+    requestAnimationFrame(() => document.getElementById("fortschritt")?.focus());
+  }
+
   async function absenden(e: React.FormEvent) {
     e.preventDefault();
+    if (sendet || ladeFoto !== null) return;
     setServerFehler("");
     const gefunden = pruefeAngaben(angaben, fotoVorhanden);
+    if (schritt < 5) {
+      const felder: string[] = schritt === 1 ? ["vorname", "aussprache", "alter", "besteller"]
+        : schritt === 2 ? auswahlFelder.map(f => f.key)
+        : schritt === 3 ? ["familienfoto", ...fotoFelder.map(f => "foto_" + f.feld)] : [];
+      const aktuell = Object.fromEntries(Object.entries(gefunden).filter(([key]) => felder.includes(key)));
+      if (!Object.keys(aktuell).length) wechseln(schritt + 1);
+      else {
+        setFehler(aktuell);
+        requestAnimationFrame(() => document.querySelector(".feld-fehler")?.scrollIntoView({ block: "center" }));
+      }
+      return;
+    }
     setFehler(gefunden);
     if (Object.keys(gefunden).length > 0) {
       // Zum ersten Fehler scrollen (wichtig auf dem Handy)
@@ -187,9 +208,13 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
     fehler[name] ? <p className="feld-fehler" role="alert">{fehler[name]}</p> : null;
 
   return (
-    <form id="bestellen" onSubmit={absenden} noValidate className="formular">
+    <form onSubmit={absenden} noValidate className="formular">
+      <div id="fortschritt" tabIndex={-1} aria-live="polite">
+        Schritt {schritt} von 5 · {["Dein Kind", "Botschaft", "Fotos", "Vorschau", "Bestellung"][schritt-1]}
+        <progress value={schritt} max={5} aria-label="Fortschritt" />
+      </div>
       {/* ---------- 1. Über das Kind ---------- */}
-      <fieldset className="karte">
+      <fieldset hidden={schritt !== 1} className="karte">
         <legend><span className="nummer">1</span> Über dein Kind</legend>
 
         <div className="feld">
@@ -233,7 +258,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       </fieldset>
 
       {/* ---------- 2. Was der Weihnachtsmann sagt ---------- */}
-      <fieldset className="karte">
+      <fieldset hidden={schritt !== 2} className="karte">
         <legend><span className="nummer">2</span> Was der Weihnachtsmann sagen soll</legend>
         {auswahlFelder.map((f) => (
           <div className="feld" key={f.key}>
@@ -248,8 +273,9 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       </fieldset>
 
       {/* ---------- 3. Fotos ---------- */}
-      <fieldset className="karte">
+      <fieldset hidden={schritt !== 3} className="karte">
         <legend><span className="nummer">3</span> Fotos für das Video</legend>
+        <p>Ein Foto deines Kindes reicht. Alle weiteren Fotos sind freiwillig.</p>
         <p className="hinweis">Nur das Foto des Kindes ist Pflicht. Für jedes weitere Foto bekommt das Video eine zusätzliche Szene.</p>
 
         <div className="foto-raster">
@@ -291,9 +317,9 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       </fieldset>
 
       {/* ---------- Vorschau ---------- */}
-      <section className="karte vorschau">
+      <section hidden={schritt !== 4} className="karte vorschau">
         <h2><Symbol name="buch" groesse={22} /> So spricht der Weihnachtsmann</h2>
-        <p className="hinweis">Diese Vorschau aktualisiert sich, während du auswählst.</p>
+        <p className="hinweis">Lies den Text in Ruhe durch. Über „Zurück“ kannst du deine Angaben ändern.</p>
         <ol className="skript">
           {skript.map((s) => (
             <li key={s.id}>
@@ -305,8 +331,8 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       </section>
 
       {/* ---------- 4. Kontakt & Einwilligung ---------- */}
-      <fieldset className="karte">
-        <legend><span className="nummer">4</span> Deine E-Mail und Einwilligung</legend>
+      <fieldset hidden={schritt !== 5} className="karte">
+        <legend><span className="nummer">5</span> Deine E-Mail und Einwilligung</legend>
 
         <div className="feld">
           <label htmlFor="email">Deine E-Mail-Adresse</label>
@@ -362,6 +388,10 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
         </div>
       </fieldset>
 
+      {schritt > 1 && <button className="knopf-hell" type="button" disabled={sendet || ladeFoto !== null} onClick={() => wechseln(schritt-1)}>← Zurück</button>}
+      {schritt < 5 ? <button className="knopf-haupt" type="submit" disabled={ladeFoto !== null}>
+        {["Weiter zur Botschaft", "Weiter zu den Fotos", "Text ansehen", "Weiter zur Bestellung"][schritt-1]}
+      </button> : <>
       {serverFehler && <p className="server-fehler" role="alert">{serverFehler}</p>}
       {Object.keys(fehler).length > 0 && !serverFehler && (
         <p className="server-fehler" role="alert">Bitte prüfe die rot markierten Felder.</p>
@@ -387,7 +417,8 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
             ? `Zahlungspflichtig bestellen – ${euro(preisCent)}`
             : "Video bestellen"}
       </button>
-      {preisCent !== null && <p className="hinweis zentriert">Sichere Bezahlung über Stripe: Karte, Apple Pay, Google Pay u. v. m. Rabattcode im nächsten Schritt.</p>}
+      {preisCent !== null && <p className="hinweis zentriert">Einmalzahlung über Stripe · Kein Abo · Film per E-Mail. Einen Rabattcode kannst du im nächsten Schritt einlösen.</p>}
+    </>}
     </form>
   );
 }
