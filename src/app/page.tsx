@@ -1,5 +1,5 @@
 import BestellFormular from "@/components/BestellFormular";
-import { euro, preisCent, streichpreisCent } from "@/config/preise";
+import { euro, geschwisterpreisCent, preisCent, streichpreisCent } from "@/config/preise";
 import { stripeEingerichtet } from "@/lib/stripe";
 import { supabaseEingerichtet } from "@/lib/supabase";
 import { ermittlePreis } from "@/lib/videoauftrag";
@@ -34,6 +34,11 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
               {streichpreisCent && streichpreisCent > preis.preisCent && <s>{euro(streichpreisCent)}</s>}{" "}
               <strong>nur {euro(preis.preisCent)}</strong>
               {preis.geschwisterVon && <span className="preis-geschwister"> Geschwisterpreis</span>}
+            </p>
+          )}
+          {preis.preisCent !== null && !preis.geschwisterVon && (
+            <p className="kopf-geschwister">
+              <Symbol name="geschenk" groesse={16} /> <span>Jedes Geschwisterkind nur <strong>{euro(geschwisterpreisCent)}</strong></span>
             </p>
           )}
           <div className="held-knoepfe">
