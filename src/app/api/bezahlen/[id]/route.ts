@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { supabase, supabaseEingerichtet, type BestellungZeile } from "@/lib/supabase";
 import { erstelleBezahlseite, stripeEingerichtet } from "@/lib/stripe";
 import { preisCent } from "@/config/preise";
+import { trackingAlsMetadaten, trackingAusAnfrage } from "@/lib/meta-capi";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -24,6 +25,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       preisCent: b.preis_cent ?? preisCent,
       geschwister: !!b.geschwister_von,
       seitenUrl: new URL(request.url).origin,
+      // Einwilligung neu vermerken, damit ein Kauf über diese neue Bezahlseite gemeldet werden darf
+      tracking: trackingAlsMetadaten(trackingAusAnfrage(request)),
     });
     await db.from("bestellungen").update({ stripe_sitzung_id: seite.sitzungId }).eq("id", id);
     return NextResponse.json({ zahlungsUrl: seite.url });

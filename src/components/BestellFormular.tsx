@@ -13,6 +13,8 @@ import {
   pruefeAngaben,
 } from "@/lib/bestellung";
 import { verkleinereFoto } from "@/lib/foto";
+import { kurzWarten, metaEreignis } from "@/lib/meta-pixel";
+import { metaProdukt } from "@/config/tracking";
 import NamenAnhoeren from "@/components/NamenAnhoeren";
 import { euro, steuerHinweis, streichpreisCent } from "@/config/preise";
 import { Symbol } from "@/components/Symbol";
@@ -54,6 +56,14 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
   const [sendet, setSendet] = useState(false);
   const [serverFehler, setServerFehler] = useState("");
 
+  // Meta-Pixel (nur mit Einwilligung): Produktseite angesehen. Es gehen nie Angaben oder Fotos an Meta.
+  const metaPreis = preisCent !== null ? { value: preisCent / 100, currency: "EUR" } : {};
+  useEffect(() => {
+    metaEreignis("ViewContent", { ...metaProdukt, ...metaPreis }, { einmal: "ViewContent" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const personalisierungBegonnen = () => metaEreignis("StartPersonalization", {}, { einmal: "StartPersonalization" });
+
   // Ein Foto, das neben ein Feld fallen gelassen wird, soll nicht die Seite verlassen
   useEffect(() => {
     const abfangen = (e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); };
@@ -91,6 +101,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
   const skript = useMemo(() => baueSkript(angaben, fotoVorhanden), [angaben, fotoVorhanden]);
 
   function setze<K extends keyof Angaben>(key: K, wert: Angaben[K]) {
+    personalisierungBegonnen();
     setAngaben((a) => ({ ...a, [key]: wert }));
     setFehler((f) => {
       const { [key as string]: _, ...rest } = f;
@@ -100,9 +111,12 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
 
   async function waehleFoto(feld: FotoFeld, datei: File | undefined) {
     if (!datei) return;
+    personalisierungBegonnen();
     setLadeFoto(feld);
     try {
       const klein = await verkleinereFoto(datei);
+      // Nur das Ereignis – keine Fotodaten
+      if (feld === "kind") metaEreignis("PhotoUploaded", {}, { einmal: "PhotoUploaded" });
       setFotos((f) => {
         if (f[feld]) URL.revokeObjectURL(f[feld]!.vorschau);
         return { ...f, [feld]: { datei: klein, vorschau: URL.createObjectURL(klein) } };
@@ -136,6 +150,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       return;
     }
 
+    metaEreignis("PersonalizationCompleted", {}, { einmal: "PersonalizationCompleted" });
     setSendet(true);
     try {
       const daten = new FormData();
@@ -154,6 +169,9 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       }
       // Mit Stripe: weiter zur Bezahlseite (die Seite bleibt bis dahin im Zustand "wird gesendet")
       if (ergebnis.zahlungsUrl) {
+        // Gleiche event_id wie die Server-Meldung (Conversions API) → Meta zählt es nur einmal
+        metaEreignis("InitiateCheckout", { ...metaProdukt, ...metaPreis, num_items: 1 }, { eventId: `checkout_${ergebnis.id}` });
+        await kurzWarten();
         window.location.href = ergebnis.zahlungsUrl;
         return;
       }

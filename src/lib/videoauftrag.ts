@@ -14,6 +14,8 @@ import { baueRenderScript, holeRender, starteRender, type RenderStatus, type Sze
 import { elevenlabsEingerichtet, sprich } from "@/lib/elevenlabs";
 import { AUDIO_BUCKET, FOTO_BUCKET, VIDEO_BUCKET, supabase, type BestellungZeile } from "@/lib/supabase";
 import { emailEingerichtet, sendeVideoEmail } from "@/lib/email";
+import type Stripe from "stripe";
+import { meldeKauf } from "@/lib/meta-capi";
 
 type NeueBestellung = {
   id: string;
@@ -86,7 +88,7 @@ export async function ermittlePreis(geschwisterVon?: string | null) {
  * Wird vom Stripe-Webhook UND von der Statusseite aufgerufen – passiert aber nur einmal,
  * weil nur eine Bestellung mit Status "wartet_auf_zahlung" umgestellt wird.
  */
-export async function bestaetigeZahlung(id: string, betragCent: number | null) {
+export async function bestaetigeZahlung(id: string, betragCent: number | null, sitzung?: Stripe.Checkout.Session) {
   const { data } = await supabase()
     .from("bestellungen")
     .update({ status: "neu", bezahlt_am: new Date().toISOString(), bezahlt_cent: betragCent })
@@ -94,6 +96,8 @@ export async function bestaetigeZahlung(id: string, betragCent: number | null) {
   if (!data?.length) return false;
   console.log(`💶 Zahlung für Bestellung ${id} eingegangen (${((betragCent ?? 0) / 100).toFixed(2)} €) – Video wird erstellt`);
   after(() => produziereVideo(id));
+  // Kauf an Meta melden – nur hier, also nur einmal pro Bestellung und nur nach geprüfter Zahlung (und nur mit Einwilligung)
+  if (sitzung) after(() => meldeKauf(id, sitzung, process.env.SEITEN_URL || "https://post-vom-nordpol.de"));
   return true;
 }
 
@@ -101,8 +105,8 @@ export async function bestaetigeZahlung(id: string, betragCent: number | null) {
 async function pruefeZahlung(b: BestellungZeile) {
   if (b.status !== "wartet_auf_zahlung" || !b.stripe_sitzung_id || !stripeEingerichtet()) return;
   try {
-    const { bezahlt, betragCent } = await istBezahlt(b.stripe_sitzung_id);
-    if (bezahlt) await bestaetigeZahlung(b.id, betragCent);
+    const { bezahlt, betragCent, sitzung } = await istBezahlt(b.stripe_sitzung_id);
+    if (bezahlt) await bestaetigeZahlung(b.id, betragCent, sitzung);
   } catch (e) {
     console.error("Zahlungsabfrage bei Stripe fehlgeschlagen:", e instanceof Error ? e.message : e);
   }
