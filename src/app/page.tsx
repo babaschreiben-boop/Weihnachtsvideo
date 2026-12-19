@@ -1,3 +1,4 @@
+import Vorschau from "./Vorschau";
 import BestellFormular from "@/components/BestellFormular";
 import { euro, geschwisterpreisCent, preisCent, streichpreisCent } from "@/config/preise";
 import { stripeEingerichtet } from "@/lib/stripe";
@@ -21,8 +22,7 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
         <div className="held-inhalt">
           <p className="kopf-zeile">Post vom Nordpol</p>
           <h1 className="frage">Was, wenn der Weihnachtsmann <em>dein Kind persönlich kennt?</em></h1>
-          <video className="kurzfilm" controls playsInline preload="none" poster="/film/beispiel-buch.webp" src="/film/kurz.mp4" aria-label="29 Sekunden aus Emmas Weihnachtsfilm" />
-          <small>29 Sekunden aus Emmas Film · Mit Ton ansehen</small>
+          <Vorschau />
           <p className="kopf-text">Er sagt den Namen deines Kindes, zeigt sein Foto im goldenen Buch und erzählt, worauf du besonders stolz bist.</p>
           <p className="schnell-abzeichen"><Symbol name="uhr" groesse={18} /> Fertig in {fertigIn} – per E-Mail</p>
           {preis.preisCent !== null && (
