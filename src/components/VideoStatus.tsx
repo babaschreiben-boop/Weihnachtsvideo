@@ -135,7 +135,7 @@ export default function VideoStatus({ id, abgebrochen = false }: { id: string; a
   return (
     <section className="karte danke">
       <p className="danke-symbol wackeln"><Symbol name="stern" groesse={56} /></p>
-      <h1>Vielen Dank!</h1>
+      <h1>Vielen Dank, das hat geklappt!</h1>
       <p>
         {stand.status === "neu"
           ? `Der Weihnachtsmann spricht gerade seine Botschaft für ${stand.vorname} ein…`

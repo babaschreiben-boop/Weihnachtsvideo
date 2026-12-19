@@ -49,6 +49,17 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
         <div><Symbol name="brief" groesse={28} /><strong>Link per E-Mail</strong><small>anschauen &amp; herunterladen</small></div>
       </section>
 
+      {beispielVideo.url && (
+        <section id="beispiel" className="abschnitt" aria-labelledby="beispiel-titel">
+          <h2 id="beispiel-titel" className="abschnitt-titel">So sieht der fertige Film aus</h2>
+          <p className="abschnitt-text">Ein Beispiel für {beispielVideo.name}. Dein Film wird genauso – nur mit dem Namen, den Fotos und den Worten für dein Kind.</p>
+          <div className="beispiel-video">
+            <video src={beispielVideo.url} poster={beispielVideo.vorschaubild} controls preload="none" playsInline />
+          </div>
+          <p className="zentriert"><a className="knopf-haupt held-knopf" href="#bestellen">Jetzt Video gestalten</a></p>
+        </section>
+      )}
+
       <section className="abschnitt" aria-labelledby="momente-titel">
         <h2 id="momente-titel" className="abschnitt-titel">Das erlebt dein Kind im Film</h2>
         <div className="momente">
@@ -83,16 +94,6 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
         </p>
       </section>
 
-      {beispielVideo.url && (
-        <section id="beispiel" className="abschnitt" aria-labelledby="beispiel-titel">
-          <h2 id="beispiel-titel" className="abschnitt-titel">So sieht der fertige Film aus</h2>
-          <p className="abschnitt-text">Ein Beispiel für {beispielVideo.name}. Dein Film wird genauso – nur mit dem Namen, den Fotos und den Worten für dein Kind.</p>
-          <div className="beispiel-video">
-            <video src={beispielVideo.url} poster={beispielVideo.vorschaubild} controls preload="none" playsInline />
-          </div>
-          <p className="zentriert"><a className="knopf-haupt held-knopf" href="#bestellen">Jetzt Video gestalten</a></p>
-        </section>
-      )}
     </>
   );
 }
