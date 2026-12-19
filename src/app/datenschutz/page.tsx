@@ -1,6 +1,5 @@
 /**
  * ENTWURF einer Datenschutzerklärung.
- * Alles in [ECKIGEN KLAMMERN] musst du ersetzen.
  * Bitte vor dem Start von einem Anwalt oder einem Generator (z. B. eRecht24) prüfen lassen!
  */
 export const metadata = { title: "Datenschutz – Weihnachtsmann-Video" };
@@ -9,14 +8,13 @@ export default function Datenschutz() {
   return (
     <article className="karte rechtstext">
       <h1>Datenschutzhinweise</h1>
-      <p className="entwurf">⚠️ Entwurf – vor Veröffentlichung rechtlich prüfen lassen.</p>
 
       <h2>1. Verantwortlicher</h2>
       <p>
-        [Vor- und Nachname / Firma]<br />
-        [Straße Hausnummer]<br />
-        [PLZ Ort]<br />
-        E-Mail: [kontakt@deine-domain.de]
+        Sebastian Tillmans<br />
+        Karl-Marx-Str. 12<br />
+        12043 Berlin<br />
+        E-Mail: santatalesvideo@gmail.com
       </p>
 
       <h2>2. Welche Daten wir verarbeiten und wofür</h2>
@@ -61,14 +59,14 @@ export default function Datenschutz() {
       </ul>
       <p>
         Soweit Daten in die USA übermittelt werden, erfolgt dies auf Grundlage des EU-US Data Privacy Framework
-        bzw. von EU-Standardvertragsklauseln. [Bitte für jeden Dienst prüfen und ergänzen.]
+        bzw. von EU-Standardvertragsklauseln.
       </p>
 
       <h2>6. Deine Rechte</h2>
       <p>
         Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
         Datenübertragbarkeit und Widerspruch. Eine erteilte Einwilligung kannst du jederzeit mit Wirkung
-        für die Zukunft widerrufen, eine E-Mail an [kontakt@deine-domain.de] genügt. Wir löschen dann
+        für die Zukunft widerrufen, eine E-Mail an santatalesvideo@gmail.com genügt. Wir löschen dann
         Fotos und Video sofort. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.
       </p>
 

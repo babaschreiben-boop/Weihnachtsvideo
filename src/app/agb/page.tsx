@@ -1,6 +1,5 @@
 /**
  * ENTWURF der Allgemeinen Geschäftsbedingungen.
- * Alles in [ECKIGEN KLAMMERN] durch deine Angaben ersetzen und vor dem Start rechtlich prüfen lassen.
  */
 import Link from "next/link";
 import { euro, geschwisterTage, geschwisterpreisCent, preisCent, steuerHinweis } from "@/config/preise";
@@ -11,12 +10,11 @@ export default function Agb() {
   return (
     <article className="karte rechtstext">
       <h1>Allgemeine Geschäftsbedingungen</h1>
-      <p className="entwurf">⚠️ Entwurf – bitte deine Angaben eintragen und rechtlich prüfen lassen.</p>
 
       <h2>1. Anbieter und Geltungsbereich</h2>
       <p>
-        Diese AGB gelten für alle Bestellungen über post-vom-nordpol.de. Anbieter ist [Vor- und Nachname],
-        [Straße Hausnummer], [PLZ Ort], E-Mail: [kontakt@post-vom-nordpol.de] (siehe <Link href="/impressum">Impressum</Link>).
+        Diese AGB gelten für alle Bestellungen über post-vom-nordpol.de. Anbieter ist Sebastian Tillmans,
+        Karl-Marx-Str. 12, 12043 Berlin, E-Mail: santatalesvideo@gmail.com (siehe <Link href="/impressum">Impressum</Link>).
       </p>
 
       <h2>2. Leistung</h2>
