@@ -26,7 +26,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     videoUrl = (await speicher.createSignedUrl(b.video_pfad, 6 * 3600)).data?.signedUrl ?? null;
     downloadUrl = (await speicher.createSignedUrl(b.video_pfad, 6 * 3600, { download: dateiname })).data?.signedUrl ?? null;
   } else if (b.status === "fertig" && b.video_url) {
-    videoUrl = downloadUrl = b.video_url; // ältere Testbestellungen aus Schritt 2/3
+    // Video liegt bei Creatomate (zu groß für Supabase): Download über unsere eigene Adresse,
+    // sonst öffnet der Browser es nur zum Abspielen
+    videoUrl = b.video_url;
+    downloadUrl = `/api/download/${id}`;
   }
 
   return NextResponse.json(
