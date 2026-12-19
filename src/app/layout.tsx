@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Jost, Manrope } from "next/font/google";
 import "./globals.css";
+import CookieHinweis, { CookieEinstellungenLink } from "@/components/CookieHinweis";
 
 const ueberschrift = Jost({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--schrift-titel", display: "swap" });
 const text = Manrope({ subsets: ["latin"], variable: "--schrift-text", display: "swap" });
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Link href="/widerruf">Widerruf</Link>
           <Link href="/datenschutz">Datenschutz</Link>
           <Link href="/impressum">Impressum</Link>
+          <CookieEinstellungenLink />
         </footer>
+        <CookieHinweis />
       </body>
     </html>
   );

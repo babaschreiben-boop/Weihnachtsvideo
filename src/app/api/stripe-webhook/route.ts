@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     const sitzung = ereignis.data.object;
     const id = sitzung.metadata?.bestellung_id;
     if (id && (sitzung.payment_status === "paid" || sitzung.payment_status === "no_payment_required")) {
-      await bestaetigeZahlung(id, sitzung.amount_total ?? null);
+      await bestaetigeZahlung(id, sitzung.amount_total ?? null, sitzung);
     }
   }
   return NextResponse.json({ erhalten: true });

@@ -26,13 +26,15 @@ export async function erstelleBezahlseite(o: {
   preisCent: number;
   geschwister: boolean;
   seitenUrl: string;
+  /** Nur mit Einwilligung: Vermerk + Meta-Kennungen für die spätere Kauf-Meldung (siehe meta-capi.ts) */
+  tracking?: Record<string, string>;
 }) {
   const sitzung = await stripe().checkout.sessions.create({
     mode: "payment",
     locale: "de",
     customer_email: o.email,
     client_reference_id: o.bestellungId,
-    metadata: { bestellung_id: o.bestellungId },
+    metadata: { ...o.tracking, bestellung_id: o.bestellungId },
     payment_intent_data: { metadata: { bestellung_id: o.bestellungId } },
     allow_promotion_codes: rabattcodesErlaubt,
     line_items: [
@@ -58,5 +60,5 @@ export async function erstelleBezahlseite(o: {
 /** Prüft bei Stripe, ob eine Bezahlseite erfolgreich bezahlt wurde. */
 export async function istBezahlt(sitzungId: string) {
   const s = await stripe().checkout.sessions.retrieve(sitzungId);
-  return { bezahlt: s.payment_status === "paid" || s.payment_status === "no_payment_required", betragCent: s.amount_total ?? null };
+  return { bezahlt: s.payment_status === "paid" || s.payment_status === "no_payment_required", betragCent: s.amount_total ?? null, sitzung: s };
 }

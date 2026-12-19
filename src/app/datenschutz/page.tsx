@@ -26,9 +26,10 @@ export default function Datenschutz() {
         <li>bei Bezahlung: Zahlungsdaten, die direkt vom Zahlungsdienstleister Stripe verarbeitet werden.</li>
       </ul>
       <p>
-        Die Daten werden ausschließlich zur Erstellung und Zustellung des Videos verwendet. Es findet keine
-        Gesichtserkennung, kein Profiling und keine Weitergabe zu Werbezwecken statt. Die Fotos werden
-        nicht zum Training von KI-Modellen verwendet.
+        Die Angaben und Fotos zum Kind werden ausschließlich zur Erstellung und Zustellung des Videos verwendet.
+        Es findet keine Gesichtserkennung und kein Profiling statt, und sie werden nie zu Werbezwecken
+        weitergegeben – auch nicht an Meta (siehe Abschnitt 7). Die Fotos werden nicht zum Training von
+        KI-Modellen verwendet.
       </p>
 
       <h2>3. Rechtsgrundlagen</h2>
@@ -70,8 +71,38 @@ export default function Datenschutz() {
         Fotos und Video sofort. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.
       </p>
 
-      <h2>7. Cookies</h2>
-      <p>Diese Website verwendet keine Tracking- oder Werbe-Cookies.</p>
+      <h2>7. Cookies und Meta-Pixel (nur mit deiner Einwilligung)</h2>
+      <p>
+        Beim ersten Besuch fragen wir dich, ob wir den <strong>Meta-Pixel</strong> und die <strong>Meta
+        Conversions API</strong> der Meta Platforms Ireland Ltd. (Merrion Road, Dublin 4, Irland) nutzen dürfen.
+        Damit messen wir, wie gut unsere Werbung auf Facebook und Instagram funktioniert, und können Werbung
+        gezielter ausspielen. Ohne deine Einwilligung wird das Meta-Skript nicht geladen und auch von unserem
+        Server nichts an Meta gesendet.
+      </p>
+      <p>Mit Einwilligung übermitteln wir an Meta:</p>
+      <ul>
+        <li>welche Seiten unserer Website du aufrufst (die Startseite – nie die persönlichen Videoseiten),</li>
+        <li>Schritte im Bestellablauf: Produkt angesehen, Gestaltung begonnen, Kinderfoto hinzugefügt (nur dass es
+          passiert ist, nicht das Foto), Formular vollständig, Weiterleitung zur Bezahlung, erfolgreicher Kauf mit
+          Betrag und Währung,</li>
+        <li>technische Daten: IP-Adresse, Browser-Kennung und die Meta-Cookies „_fbp“ und „_fbc“.</li>
+      </ul>
+      <p>
+        <strong>Nicht</strong> übermittelt werden: Name, Alter oder Fotos des Kindes, Wunschzettel, Botschaften oder
+        andere Inhalte des Videos sowie deine E-Mail-Adresse. Ein automatischer erweiterter Datenabgleich findet nicht statt.
+      </p>
+      <p>
+        Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO, § 25 Abs. 1 TDDDG). Für die Erhebung und
+        Übermittlung sind wir und Meta gemeinsam verantwortlich (Art. 26 DSGVO, Vereinbarung:
+        {" "}<a href="https://www.facebook.com/legal/controller_addendum" target="_blank" rel="noopener noreferrer">facebook.com/legal/controller_addendum</a>).
+        Die weitere Verarbeitung erfolgt durch Meta in eigener Verantwortung, auch in den USA (EU-US Data Privacy
+        Framework). Mehr dazu: <a href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener noreferrer">facebook.com/privacy/policy</a>.
+      </p>
+      <p>
+        Deine Entscheidung speichern wir im Cookie „pvn_einwilligung“ für 180 Tage. Du kannst sie jederzeit über
+        „Cookie-Einstellungen“ unten auf jeder Seite ändern oder widerrufen. Andere Tracking- oder Werbe-Cookies
+        verwenden wir nicht.
+      </p>
     </article>
   );
 }

@@ -15,6 +15,7 @@ import { creatomateEingerichtet } from "@/lib/creatomate";
 import { erstelleVideoauftrag, ermittlePreis, produziereVideo } from "@/lib/videoauftrag";
 import { erstelleBezahlseite, stripeEingerichtet } from "@/lib/stripe";
 import { supabase } from "@/lib/supabase";
+import { meldeCheckoutStart, trackingAlsMetadaten, trackingAusAnfrage } from "@/lib/meta-capi";
 
 /** Stimme für den ganzen Film erzeugen kann etwas dauern */
 export const maxDuration = 300;
@@ -87,13 +88,17 @@ export async function POST(request: Request) {
       });
 
       if (mitBezahlung) {
+        const tracking = trackingAusAnfrage(request); // null ohne Marketing-Einwilligung
+        const seitenUrl = new URL(request.url).origin;
         const seite = await erstelleBezahlseite({
           bestellungId: id, vorname, email,
           preisCent: preis.preisCent!,
           geschwister: !!preis.geschwisterVon,
-          seitenUrl: new URL(request.url).origin,
+          seitenUrl,
+          tracking: trackingAlsMetadaten(tracking),
         });
         await supabase().from("bestellungen").update({ stripe_sitzung_id: seite.sitzungId }).eq("id", id);
+        after(() => meldeCheckoutStart({ bestellungId: id, preisCent: preis.preisCent!, seitenUrl, t: tracking }));
         return NextResponse.json({ ok: true, id, zahlungsUrl: seite.url });
       }
 
