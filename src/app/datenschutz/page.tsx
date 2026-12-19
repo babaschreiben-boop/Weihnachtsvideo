@@ -12,8 +12,8 @@ export default function Datenschutz() {
       <h2>1. Verantwortlicher</h2>
       <p>
         Sebastian Tillmans<br />
-        Karl-Marx-Str. 12<br />
-        12043 Berlin<br />
+        Redlstraße 5<br />
+        12435 Berlin<br />
         E-Mail: santatalesvideo@gmail.com
       </p>
 

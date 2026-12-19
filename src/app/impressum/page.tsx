@@ -7,8 +7,8 @@ export default function Impressum() {
       <h2>Angaben gemäß § 5 DDG</h2>
       <p>
         Sebastian Tillmans<br />
-        Karl-Marx-Str. 12<br />
-        12043 Berlin
+        Redlstraße 5<br />
+        12435 Berlin
       </p>
       <h2>Kontakt</h2>
       <p>E-Mail: santatalesvideo@gmail.com</p>
