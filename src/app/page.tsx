@@ -20,14 +20,10 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
       <header className="held">
         <div className="held-inhalt">
           <p className="kopf-zeile">Post vom Nordpol</p>
-          <h1>
-            <span className="held-name">Dein Kind</span>
-            <span className="held-titel">und der Weihnachtsstern</span>
-          </h1>
-          <p className="kopf-text">
-            Ein 5-minütiger Weihnachtsfilm, in dem dein Kind die Hauptrolle spielt: Der Weihnachtsmann
-            spricht es beim Namen an, lobt es und zeigt sein Foto in seinem goldenen Buch.
-          </p>
+          <h1 className="frage">Was, wenn der Weihnachtsmann <em>dein Kind persönlich kennt?</em></h1>
+          <video className="kurzfilm" controls playsInline preload="none" poster="/film/beispiel-buch.webp" src="/film/kurz.mp4" aria-label="29 Sekunden aus Emmas Weihnachtsfilm" />
+          <small>29 Sekunden aus Emmas Film · Mit Ton ansehen</small>
+          <p className="kopf-text">Er sagt den Namen deines Kindes, zeigt sein Foto im goldenen Buch und erzählt, worauf du besonders stolz bist.</p>
           <p className="schnell-abzeichen"><Symbol name="uhr" groesse={18} /> Fertig in {fertigIn} – per E-Mail</p>
           {preis.preisCent !== null && (
             <p className="kopf-preis">
@@ -43,7 +39,7 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
           )}
           <div className="held-knoepfe">
             <a className="knopf-haupt held-knopf" href="#bestellen">Jetzt Video gestalten</a>
-            {beispielVideo.url && <a className="knopf-hell" href="#beispiel"><Symbol name="abspielen" groesse={16} /> Beispiel ansehen</a>}
+            {beispielVideo.url && <a className="knopf-hell" href="#beispiel"><Symbol name="abspielen" groesse={16} /> Ganzen Film ansehen (5 Min.)</a>}
           </div>
         </div>
       </header>
