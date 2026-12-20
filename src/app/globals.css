@@ -653,3 +653,41 @@ select option { background: var(--nacht); color: #fff; }
   color: var(--creme); background: transparent; border: 1px solid var(--gold);
 }
 .cookie-knopf:hover { background: rgba(212, 175, 55, 0.14); }
+
+.held { padding: 28px 18px 36px; background-image: linear-gradient(#07122599, var(--nacht)), url("/film/dorf.webp"); }
+.held .frage { font-size: clamp(1.7rem,5vw,3rem); line-height:1.13; text-wrap:balance; }
+.frage em { font-style:normal; color:var(--gold-hell); }
+.kurzfilm { display:block; width:100%; max-width:490px; aspect-ratio:16/9; margin:18px auto 6px; border-radius:16px; background:#080f1c; box-shadow:0 6px 32px #0005; }
+.formular [hidden] { display:none; }
+#fortschritt { scroll-margin-top:24px; color:var(--creme); text-align:center; }
+#fortschritt progress { display:block; width:100%; height:9px; margin:10px auto 22px; accent-color:var(--gold); }
+.formular > .knopf-hell { margin-bottom:16px; cursor:pointer; }
+
+/* ---------- Beispielvideo: Handy mit Vorschaubild + Play-Knopf (Desktop unverändert) ---------- */
+.kurzfilm-rahmen { position: relative; max-width: 490px; margin: 18px auto 6px; }
+.kurzfilm-rahmen .kurzfilm { margin: 0 auto; }
+.vorschau-start { display: none; }
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .vorschau-start {
+    position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    padding: 0; border: 0; border-radius: 16px; overflow: hidden; cursor: pointer;
+    background: #080f1c; color: #fff; font: inherit; -webkit-tap-highlight-color: transparent;
+  }
+  .vorschau-start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .vorschau-start::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(7,15,31,.15), rgba(7,15,31,.55)); }
+  .vorschau-play, .vorschau-text { position: relative; z-index: 1; }
+  .vorschau-play {
+    width: 78px; height: 78px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    color: #1a1405; background: linear-gradient(180deg, #f3dc9d, #d4af37); padding-left: 5px;
+    box-shadow: 0 0 0 6px rgba(243,220,157,.28), 0 8px 26px rgba(0,0,0,.5);
+    animation: vorschau-puls 2.2s ease-in-out infinite;
+  }
+  .vorschau-play.laedt { padding-left: 0; animation: none; }
+  .vorschau-kreis { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(26,20,5,.25); border-top-color: #1a1405; animation: vorschau-dreh .8s linear infinite; }
+  .vorschau-text { font-weight: 700; font-size: 1.02rem; text-shadow: 0 2px 10px rgba(0,0,0,.85); background: rgba(7,15,31,.45); padding: 5px 14px; border-radius: 999px; }
+  /* Am Handy erst nach dem Start: Ton-Knopf (vorher übernimmt das Vorschaubild) */
+  .kurzfilm-rahmen:not([data-gestartet]) + .vorschau-ton { display: none; }
+}
+@keyframes vorschau-puls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes vorschau-dreh { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .vorschau-play { animation: none; } }

@@ -1,9 +1,10 @@
+import Vorschau from "./Vorschau";
 import BestellFormular from "@/components/BestellFormular";
 import { euro, geschwisterpreisCent, preisCent, streichpreisCent } from "@/config/preise";
 import { stripeEingerichtet } from "@/lib/stripe";
 import { supabaseEingerichtet } from "@/lib/supabase";
 import { ermittlePreis } from "@/lib/videoauftrag";
-import { beispielVideo, fertigIn, figuren, momente } from "@/config/website";
+import { beispielVideo, fertigIn } from "@/config/website";
 import { Symbol } from "@/components/Symbol";
 
 export default async function Startseite({ searchParams }: { searchParams: Promise<{ geschwister?: string }> }) {
@@ -20,14 +21,9 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
       <header className="held">
         <div className="held-inhalt">
           <p className="kopf-zeile">Post vom Nordpol</p>
-          <h1>
-            <span className="held-name">Dein Kind</span>
-            <span className="held-titel">und der Weihnachtsstern</span>
-          </h1>
-          <p className="kopf-text">
-            Ein 5-minütiger Weihnachtsfilm, in dem dein Kind die Hauptrolle spielt: Der Weihnachtsmann
-            spricht es beim Namen an, lobt es und zeigt sein Foto in seinem goldenen Buch.
-          </p>
+          <h1 className="frage">Was, wenn der Weihnachtsmann <em>dein Kind persönlich kennt?</em></h1>
+          <Vorschau />
+          <p className="kopf-text">Er sagt den Namen deines Kindes, zeigt sein Foto im goldenen Buch und erzählt, worauf du besonders stolz bist.</p>
           <p className="schnell-abzeichen"><Symbol name="uhr" groesse={18} /> Fertig in {fertigIn} – per E-Mail</p>
           {preis.preisCent !== null && (
             <p className="kopf-preis">
@@ -43,7 +39,7 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
           )}
           <div className="held-knoepfe">
             <a className="knopf-haupt held-knopf" href="#bestellen">Jetzt Video gestalten</a>
-            {beispielVideo.url && <a className="knopf-hell" href="#beispiel"><Symbol name="abspielen" groesse={16} /> Beispiel ansehen</a>}
+            {beispielVideo.url && <a className="knopf-hell" href="#beispiel"><Symbol name="abspielen" groesse={16} /> Ganzen Film ansehen (5 Min.)</a>}
           </div>
         </div>
       </header>
@@ -52,6 +48,14 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
         <div><Symbol name="stift" groesse={28} /><strong>Formular ausfüllen</strong><small>in etwa 3 Minuten</small></div>
         <div><Symbol name="film" groesse={28} /><strong>Film wird erstellt</strong><small>in {fertigIn}</small></div>
         <div><Symbol name="brief" groesse={28} /><strong>Link per E-Mail</strong><small>anschauen &amp; herunterladen</small></div>
+      </section>
+
+      <section id="bestellen" className="bestellen" aria-label="Video bestellen">
+        <h2 className="abschnitt-titel">Jetzt den Film für dein Kind gestalten</h2>
+        <BestellFormular preisCent={preis.preisCent} geschwisterVon={preis.geschwisterVon} />
+        <p className="datenschutz-kurz">
+          <Symbol name="schloss" groesse={15} /> Deine Fotos werden nur für dieses Video verwendet und nach 30 Tagen automatisch gelöscht.
+        </p>
       </section>
 
       {beispielVideo.url && (
@@ -65,40 +69,21 @@ export default async function Startseite({ searchParams }: { searchParams: Promi
         </section>
       )}
 
-      <section className="abschnitt" aria-labelledby="momente-titel">
-        <h2 id="momente-titel" className="abschnitt-titel">Das erlebt dein Kind im Film</h2>
-        <div className="momente">
-          {momente.map((m) => (
-            <figure key={m.titel} className="moment">
-              <img src={m.bild} alt="" loading="lazy" width={900} height={506} />
-              <figcaption><strong>{m.titel}</strong><span>{m.text}</span></figcaption>
-            </figure>
+      <section className="abschnitt" aria-labelledby="fragen-titel">
+        <h2 className="abschnitt-titel" id="fragen-titel">Häufige Fragen</h2>
+        <div style={{ maxWidth: 640, margin: "0 auto", textAlign: "left", color: "white" }}>
+          {[
+            ["Wann ist der Film fertig?", `Wir erstellen deinen Film in ${fertigIn}. Sobald er fertig ist, bekommst du den Link per E-Mail.`],
+            ["Kann ich den Film speichern?", "Ja. Über den Link in der E-Mail kannst du den Film ansehen und herunterladen."],
+            ["Was passiert mit meinen Fotos?", "Wir verwenden deine Fotos nur für deinen Film und löschen sie nach 30 Tagen automatisch."],
+          ].map(([frage, antwort]) => (
+            <details key={frage} style={{ borderBottom: "1px solid #ffffff40" }}>
+              <summary style={{ cursor: "pointer", padding: "16px 0", fontWeight: 600 }}>{frage}</summary>
+              <p style={{ margin: "0 0 16px", lineHeight: 1.6 }}>{antwort}</p>
+            </details>
           ))}
         </div>
       </section>
-
-      <section className="abschnitt" aria-labelledby="figuren-titel">
-        <h2 id="figuren-titel" className="abschnitt-titel">Die Helden vom Nordpol</h2>
-        <p className="abschnitt-text">Diese Freunde begleiten dein Kind durch die Geschichte.</p>
-        <div className="figuren">
-          {figuren.map((f) => (
-            <article key={f.name} className="figur">
-              <img src={f.bild} alt={f.name} loading="lazy" width={900} height={506} />
-              <h3>{f.name}</h3>
-              <p>{f.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section id="bestellen" className="bestellen" aria-label="Video bestellen">
-        <h2 className="abschnitt-titel">Jetzt den Film für dein Kind gestalten</h2>
-        <BestellFormular preisCent={preis.preisCent} geschwisterVon={preis.geschwisterVon} />
-        <p className="datenschutz-kurz">
-          <Symbol name="schloss" groesse={15} /> Deine Fotos werden nur für dieses Video verwendet und nach 30 Tagen automatisch gelöscht.
-        </p>
-      </section>
-
     </>
   );
 }

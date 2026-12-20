@@ -2,11 +2,11 @@
  * ============================================================
  *  PREISE – hier kannst du alles rund ums Bezahlen einstellen
  * ============================================================
- * Alle Beträge in CENT (14,90 € = 1490).
+ * Alle Beträge in CENT (12,90 € = 1290).
  */
 
 /** Normaler Preis pro Video */
-export const preisCent = 1490;
+export const preisCent = 1290;
 
 /**
  * Durchgestrichener "Statt"-Preis. Auf null setzen, um ihn auszublenden.
@@ -26,7 +26,7 @@ export const rabattcodesErlaubt = true;
 /** Hinweis für Kleinunternehmer (wird bei Preis und Bestellung angezeigt). Leer lassen ("") zum Ausblenden. */
 export const steuerHinweis = "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.";
 
-/** Betrag hübsch anzeigen: 1490 -> "14,90 €" */
+/** Betrag hübsch anzeigen: 1290 -> "12,90 €" */
 export function euro(cent: number) {
   return (cent / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
