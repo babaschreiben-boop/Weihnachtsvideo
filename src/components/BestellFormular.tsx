@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { alterOptionen, bestellerOptionen, familienfotoOptionen } from "@/config/optionen";
@@ -55,6 +55,9 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
   const [ziehFeld, setZiehFeld] = useState<FotoFeld | null>(null);
   const [sendet, setSendet] = useState(false);
   const [serverFehler, setServerFehler] = useState("");
+  const formularStartRef = useRef<HTMLLegendElement>(null);
+  const kontaktRef = useRef<HTMLLegendElement>(null);
+  const einwilligungRef = useRef<HTMLLabelElement>(null);
 
   // Meta-Pixel (nur mit Einwilligung): Produktseite angesehen. Es gehen nie Angaben oder Fotos an Meta.
   const metaPreis = preisCent !== null ? { value: preisCent / 100, currency: "EUR" } : {};
@@ -63,6 +66,47 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const personalisierungBegonnen = () => metaEreignis("StartPersonalization", {}, { einmal: "StartPersonalization" });
+
+  // Nur allgemeine Funnel-Ereignisse, ohne Feldwerte, Fotos oder Einwilligungsdetails.
+  useEffect(() => {
+    const meldeEinmal = (name: string) => metaEreignis(name, {}, { einmal: name });
+    const beiKlick = (e: MouseEvent) => {
+      if (!(e.target instanceof Element)) return;
+      if (e.target.closest('a[href="#bestellen"]')) meldeEinmal("DesignVideoClicked");
+    };
+    const beiVideo = (e: Event) => {
+      if (e.target instanceof HTMLVideoElement && !e.target.closest("form")) {
+        meldeEinmal("PreviewVideoPlayed");
+      }
+    };
+    document.addEventListener("click", beiKlick);
+    document.addEventListener("playing", beiVideo, true);
+    // Erfasst auch ein bereits laufendes Vorschauvideo (z. B. Autoplay).
+    if (Array.from(document.querySelectorAll("video")).some((v) => !v.closest("form") && !v.paused && !v.ended && v.readyState >= 2)) {
+      meldeEinmal("PreviewVideoPlayed");
+    }
+
+    let observer: IntersectionObserver | undefined;
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver((eintraege) => {
+        for (const eintrag of eintraege) {
+          if (!eintrag.isIntersecting || eintrag.intersectionRatio < 0.6) continue;
+          if (eintrag.target === formularStartRef.current) meldeEinmal("FormViewed");
+          if (eintrag.target === kontaktRef.current) meldeEinmal("ContactSectionViewed");
+          if (eintrag.target === einwilligungRef.current) meldeEinmal("ConsentSectionViewed");
+          observer?.unobserve(eintrag.target);
+        }
+      }, { threshold: 0.6 });
+      if (formularStartRef.current) observer.observe(formularStartRef.current);
+      if (kontaktRef.current) observer.observe(kontaktRef.current);
+      if (einwilligungRef.current) observer.observe(einwilligungRef.current);
+    }
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("click", beiKlick);
+      document.removeEventListener("playing", beiVideo, true);
+    };
+  }, []);
 
   // Ein Foto, das neben ein Feld fallen gelassen wird, soll nicht die Seite verlassen
   useEffect(() => {
@@ -137,33 +181,14 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
     });
   }
 
-  const [schritt, setSchritt] = useState(1);
-  function wechseln(ziel: number) {
-    setServerFehler("");
-    setFehler({});
-    setSchritt(ziel);
-    requestAnimationFrame(() => document.getElementById("fortschritt")?.focus());
-  }
-
   async function absenden(e: React.FormEvent) {
     e.preventDefault();
-    if (sendet || ladeFoto !== null) return;
+    metaEreignis("OrderSubmitAttempt", {}, { einmal: "OrderSubmitAttempt" });
     setServerFehler("");
     const gefunden = pruefeAngaben(angaben, fotoVorhanden);
-    if (schritt < 5) {
-      const felder: string[] = schritt === 1 ? ["vorname", "aussprache", "alter", "besteller"]
-        : schritt === 2 ? auswahlFelder.map(f => f.key)
-        : schritt === 3 ? ["familienfoto", ...fotoFelder.map(f => "foto_" + f.feld)] : [];
-      const aktuell = Object.fromEntries(Object.entries(gefunden).filter(([key]) => felder.includes(key)));
-      if (!Object.keys(aktuell).length) wechseln(schritt + 1);
-      else {
-        setFehler(aktuell);
-        requestAnimationFrame(() => document.querySelector(".feld-fehler")?.scrollIntoView({ block: "center" }));
-      }
-      return;
-    }
     setFehler(gefunden);
     if (Object.keys(gefunden).length > 0) {
+      metaEreignis("FormValidationFailed", {}, { einmal: "FormValidationFailed" });
       // Zum ersten Fehler scrollen (wichtig auf dem Handy)
       requestAnimationFrame(() => {
         document.querySelector(".feld-fehler")?.closest(".feld")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -183,6 +208,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       const antwort = await fetch("/api/bestellung", { method: "POST", body: daten });
       const ergebnis = await antwort.json().catch(() => ({}));
       if (!antwort.ok) {
+        metaEreignis("OrderRequestFailed", {}, { einmal: "OrderRequestFailed" });
         if (ergebnis.fehler) setFehler(ergebnis.fehler);
         setServerFehler(ergebnis.meldung ?? "Da ist leider etwas schiefgegangen. Bitte versuche es noch einmal.");
         setSendet(false);
@@ -199,6 +225,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       // Ohne Stripe: zur Statusseite des Videos, sonst (Testmodus) zur Danke-Seite
       router.push(ergebnis.statusSeite ?? `/danke?name=${encodeURIComponent(angaben.vorname ?? "")}`);
     } catch {
+      metaEreignis("OrderRequestFailed", {}, { einmal: "OrderRequestFailed" });
       setServerFehler("Keine Verbindung. Bitte prüfe deine Internetverbindung und versuche es erneut.");
       setSendet(false);
     }
@@ -208,14 +235,10 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
     fehler[name] ? <p className="feld-fehler" role="alert">{fehler[name]}</p> : null;
 
   return (
-    <form onSubmit={absenden} noValidate className="formular">
-      <div id="fortschritt" tabIndex={-1} aria-live="polite">
-        Schritt {schritt} von 5 · {["Dein Kind", "Botschaft", "Fotos", "Vorschau", "Bestellung"][schritt-1]}
-        <progress value={schritt} max={5} aria-label="Fortschritt" />
-      </div>
+    <form id="bestellen" onSubmit={absenden} noValidate className="formular">
       {/* ---------- 1. Über das Kind ---------- */}
-      <fieldset hidden={schritt !== 1} className="karte">
-        <legend><span className="nummer">1</span> Über dein Kind</legend>
+      <fieldset className="karte">
+        <legend ref={formularStartRef}><span className="nummer">1</span> Über dein Kind</legend>
 
         <div className="feld">
           <label htmlFor="vorname">Vorname des Kindes</label>
@@ -258,7 +281,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       </fieldset>
 
       {/* ---------- 2. Was der Weihnachtsmann sagt ---------- */}
-      <fieldset hidden={schritt !== 2} className="karte">
+      <fieldset className="karte">
         <legend><span className="nummer">2</span> Was der Weihnachtsmann sagen soll</legend>
         {auswahlFelder.map((f) => (
           <div className="feld" key={f.key}>
@@ -273,9 +296,8 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       </fieldset>
 
       {/* ---------- 3. Fotos ---------- */}
-      <fieldset hidden={schritt !== 3} className="karte">
+      <fieldset className="karte">
         <legend><span className="nummer">3</span> Fotos für das Video</legend>
-        <p>Ein Foto deines Kindes reicht. Alle weiteren Fotos sind freiwillig.</p>
         <p className="hinweis">Nur das Foto des Kindes ist Pflicht. Für jedes weitere Foto bekommt das Video eine zusätzliche Szene.</p>
 
         <div className="foto-raster">
@@ -317,9 +339,9 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       </fieldset>
 
       {/* ---------- Vorschau ---------- */}
-      <section hidden={schritt !== 4} className="karte vorschau">
+      <section className="karte vorschau">
         <h2><Symbol name="buch" groesse={22} /> So spricht der Weihnachtsmann</h2>
-        <p className="hinweis">Lies den Text in Ruhe durch. Über „Zurück“ kannst du deine Angaben ändern.</p>
+        <p className="hinweis">Diese Vorschau aktualisiert sich, während du auswählst.</p>
         <ol className="skript">
           {skript.map((s) => (
             <li key={s.id}>
@@ -331,8 +353,8 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       </section>
 
       {/* ---------- 4. Kontakt & Einwilligung ---------- */}
-      <fieldset hidden={schritt !== 5} className="karte">
-        <legend><span className="nummer">5</span> Deine E-Mail und Einwilligung</legend>
+      <fieldset className="karte">
+        <legend ref={kontaktRef}><span className="nummer">4</span> Deine E-Mail und Einwilligung</legend>
 
         <div className="feld">
           <label htmlFor="email">Deine E-Mail-Adresse</label>
@@ -342,23 +364,11 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
           <F name="email" />
         </div>
 
-        <div className="feld">
-          <label className="haekchen">
-            <input type="checkbox" checked={!!angaben.einwilligungFoto} onChange={(e) => setze("einwilligungFoto", e.target.checked)} />
-            <span>
-              Ich bin sorgeberechtigt bzw. handle mit Zustimmung der Sorgeberechtigten und willige ein, dass das Foto
-              und die Angaben zu meinem Kind ausschließlich zur Erstellung des Videos verarbeitet werden. Fotos und
-              Video werden nach 30 Tagen automatisch gelöscht. Ich kann die Einwilligung jederzeit widerrufen.
-            </span>
-          </label>
-          <F name="einwilligungFoto" />
-        </div>
-
         {(fotos.besteller || fotos.familie) && (
           <div className="feld">
             <label className="haekchen">
               <input type="checkbox" checked={!!angaben.einwilligungAndere} onChange={(e) => setze("einwilligungAndere", e.target.checked)} />
-              <span>Die weiteren Personen auf den Fotos (bzw. deren Sorgeberechtigte) sind mit der Verwendung im Video einverstanden.</span>
+              <span>Weitere abgebildete Personen bzw. ihre Sorgeberechtigten haben der Verwendung im Video zugestimmt.</span>
             </label>
             <F name="einwilligungAndere" />
           </div>
@@ -370,7 +380,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
             <span>
               Ich habe die <Link href="/agb" target="_blank">AGB</Link>, die{" "}
               <Link href="/widerruf" target="_blank">Widerrufsbelehrung</Link> und die{" "}
-              <Link href="/datenschutz" target="_blank">Datenschutzhinweise</Link> gelesen.
+              <Link href="/datenschutz" target="_blank">Datenschutzhinweise</Link> zur Kenntnis genommen.
             </span>
           </label>
           <F name="datenschutzGelesen" />
@@ -380,18 +390,28 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
           <label className="haekchen">
             <input type="checkbox" checked={!!angaben.einwilligungWiderruf} onChange={(e) => setze("einwilligungWiderruf", e.target.checked)} />
             <span>
-              Ich möchte, dass ihr sofort mit meinem Video beginnt. Mir ist bekannt, dass mein Widerrufsrecht
-              erlischt, sobald das Video vollständig erstellt ist.
+              Ich möchte, dass die Videoerstellung sofort beginnt. Mir ist bekannt, dass mein Widerrufsrecht
+              mit vollständiger Erstellung erlischt.
             </span>
           </label>
           <F name="einwilligungWiderruf" />
         </div>
+
+        <div className="feld">
+          <label ref={einwilligungRef} className="haekchen">
+            <input type="checkbox" checked={!!angaben.einwilligungFoto} onChange={(e) => setze("einwilligungFoto", e.target.checked)} />
+            <span>
+              Ich bin sorgeberechtigt oder habe die Zustimmung der Sorgeberechtigten. Ich willige ein,
+              dass die Fotos und Angaben zum Kind nur zur Erstellung des Videos verwendet werden.
+            </span>
+          </label>
+          <F name="einwilligungFoto" />
+          <p className="hinweis">
+            Fotos und Video werden nach 30 Tagen automatisch gelöscht. Die Einwilligung kann ich jederzeit widerrufen.
+          </p>
+        </div>
       </fieldset>
 
-      {schritt > 1 && <button className="knopf-hell" type="button" disabled={sendet || ladeFoto !== null} onClick={() => wechseln(schritt-1)}>← Zurück</button>}
-      {schritt < 5 ? <button className="knopf-haupt" type="submit" disabled={ladeFoto !== null}>
-        {["Weiter zur Botschaft", "Weiter zu den Fotos", "Text ansehen", "Weiter zur Bestellung"][schritt-1]}
-      </button> : <>
       {serverFehler && <p className="server-fehler" role="alert">{serverFehler}</p>}
       {Object.keys(fehler).length > 0 && !serverFehler && (
         <p className="server-fehler" role="alert">Bitte prüfe die rot markierten Felder.</p>
@@ -417,8 +437,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
             ? `Zahlungspflichtig bestellen – ${euro(preisCent)}`
             : "Video bestellen"}
       </button>
-      {preisCent !== null && <p className="hinweis zentriert">Einmalzahlung über Stripe · Kein Abo · Film per E-Mail. Einen Rabattcode kannst du im nächsten Schritt einlösen.</p>}
-    </>}
+      {preisCent !== null && <p className="hinweis zentriert">Sichere Bezahlung über Stripe: Karte, Apple Pay, Google Pay u. v. m. Rabattcode im nächsten Schritt.</p>}
     </form>
   );
 }
