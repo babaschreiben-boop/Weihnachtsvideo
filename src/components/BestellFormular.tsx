@@ -8,7 +8,6 @@ import {
   type Angaben,
   type FotoFeld,
   auswahlFelder,
-  baueSkript,
   fotoFelder,
   pruefeAngaben,
 } from "@/lib/bestellung";
@@ -57,6 +56,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
   const [serverFehler, setServerFehler] = useState("");
   const formularStartRef = useRef<HTMLDivElement>(null);
   const einwilligungRef = useRef<HTMLLabelElement>(null);
+  const optionaleFotosRef = useRef<HTMLDetailsElement>(null);
 
   // Meta-Pixel (nur mit Einwilligung): Produktseite angesehen. Es gehen nie Angaben oder Fotos an Meta.
   const metaPreis = preisCent !== null ? { value: preisCent / 100, currency: "EUR" } : {};
@@ -137,7 +137,6 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
     () => Object.fromEntries(Object.entries(fotos).map(([k, v]) => [k, !!v])) as Partial<Record<FotoFeld, boolean>>,
     [fotos],
   );
-  const skript = useMemo(() => baueSkript(angaben, fotoVorhanden), [angaben, fotoVorhanden]);
 
   function setze<K extends keyof Angaben>(key: K, wert: Angaben[K]) {
     personalisierungBegonnen();
@@ -178,17 +177,16 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
 
   const [schritt, setSchritt] = useState(1);
 
-  // Schritte 2–5 werden erst nach dem tatsächlichen Wechsel erfasst.
+  // Schritte 2–4 werden erst nach dem tatsächlichen Wechsel erfasst.
   useEffect(() => {
     const ereignisse: Record<number, string> = {
       2: "MessageStepViewed",
       3: "PhotoStepViewed",
-      4: "ScriptPreviewViewed",
-      5: "ContactSectionViewed",
+      4: "ContactSectionViewed",
     };
     const ereignis = ereignisse[schritt];
     if (ereignis) metaEreignis(ereignis, {}, { einmal: ereignis });
-    if (schritt !== 5 || typeof IntersectionObserver === "undefined") return;
+    if (schritt !== 4 || typeof IntersectionObserver === "undefined") return;
     const label = einwilligungRef.current;
     if (!label) return;
     const observer = new IntersectionObserver((eintraege) => {
@@ -212,7 +210,7 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
     if (sendet || ladeFoto !== null) return;
     setServerFehler("");
     const gefunden = pruefeAngaben(angaben, fotoVorhanden);
-    if (schritt < 5) {
+    if (schritt < 4) {
       const felder: string[] = schritt === 1 ? ["vorname", "aussprache", "alter", "besteller"]
         : schritt === 2 ? auswahlFelder.map(f => f.key)
         : schritt === 3 ? ["familienfoto", ...fotoFelder.map(f => "foto_" + f.feld)] : [];
@@ -221,6 +219,9 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       else {
         metaEreignis("FormValidationFailed", { step: schritt }, { einmal: "FormValidationFailed_" + schritt });
         setFehler(aktuell);
+        if (schritt === 3 && aktuell.familienfoto && optionaleFotosRef.current) {
+          optionaleFotosRef.current.open = true;
+        }
         requestAnimationFrame(() => document.querySelector(".feld-fehler")?.scrollIntoView({ block: "center" }));
       }
       return;
@@ -274,11 +275,46 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
   const F = ({ name }: { name: string }) =>
     fehler[name] ? <p className="feld-fehler" role="alert">{fehler[name]}</p> : null;
 
+  const renderFoto = ({ feld, titel, hinweis, pflicht }: (typeof fotoFelder)[number]) => {
+    const foto = fotos[feld];
+    return (
+      <div className="feld foto-feld" key={feld}>
+        <span className="foto-titel">{titel} <span className="optional">({pflicht ? "Pflichtfoto" : "optional"})</span></span>
+        {foto ? (
+          <div className={`foto-vorschau${ziehFeld === feld ? " zieht" : ""}`} {...ziehen(feld)}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={foto.vorschau} alt={titel} />
+            <button type="button" className="knopf-klein" onClick={() => entferneFoto(feld)}>Entfernen</button>
+          </div>
+        ) : (
+          <label className={`foto-upload${ziehFeld === feld ? " zieht" : ""}`} {...ziehen(feld)}>
+            <input type="file" accept="image/*" onChange={(e) => waehleFoto(feld, e.target.files?.[0])} />
+            <Symbol name={ladeFoto === feld ? "laden" : "kamera"} groesse={30} className="foto-symbol" />
+            <span>{ladeFoto === feld ? "Wird geladen…" : ziehFeld === feld ? "Hier loslassen" : pflicht ? "Kinderfoto auswählen" : "Foto hinzufügen (freiwillig)"}</span>
+            {ziehFeld !== feld && ladeFoto !== feld && <span className="zieh-hinweis">oder hierher ziehen</span>}
+          </label>
+        )}
+        <p className="hinweis">{hinweis}</p>
+        {feld === "familie" && foto && (
+          <div className="feld">
+            <label htmlFor="familienfoto">Wer ist auf dem Foto?</label>
+            <select id="familienfoto" value={angaben.familienfoto} onChange={(e) => setze("familienfoto", e.target.value)}>
+              <option value="" disabled>Bitte wählen</option>
+              {familienfotoOptionen.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+            </select>
+            <F name="familienfoto" />
+          </div>
+        )}
+        <F name={`foto_${feld}`} />
+      </div>
+    );
+  };
+
   return (
     <form onSubmit={absenden} noValidate className="formular">
       <div ref={formularStartRef} id="fortschritt" tabIndex={-1} aria-live="polite">
-        Schritt {schritt} von 5 · {["Dein Kind", "Botschaft", "Fotos", "Vorschau", "Bestellung"][schritt-1]}
-        <progress value={schritt} max={5} aria-label="Fortschritt" />
+        Schritt {schritt} von 4 · {["Dein Kind", "Botschaft", "Fotos", "Bestellung"][schritt-1]}
+        <progress value={schritt} max={4} aria-label="Fortschritt" />
       </div>
       {/* ---------- 1. Über das Kind ---------- */}
       <fieldset hidden={schritt !== 1} className="karte">
@@ -342,64 +378,29 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       {/* ---------- 3. Fotos ---------- */}
       <fieldset hidden={schritt !== 3} className="karte">
         <legend><span className="nummer">3</span> Fotos für das Video</legend>
-        <p>Ein Foto deines Kindes reicht. Alle weiteren Fotos sind freiwillig.</p>
-        <p className="hinweis">Nur das Foto des Kindes ist Pflicht. Für jedes weitere Foto bekommt das Video eine zusätzliche Szene.</p>
+        <p><strong>Du brauchst nur ein einziges Foto: ein Bild vom Kind.</strong></p>
+        <p className="hinweis">Alle anderen Fotos sind freiwillig. Auch ohne sie erhältst du ein persönliches Weihnachtsvideo.</p>
 
         <div className="foto-raster">
-          {fotoFelder.map(({ feld, titel, hinweis, pflicht }) => {
-            const foto = fotos[feld];
-            return (
-              <div className="feld foto-feld" key={feld}>
-                <span className="foto-titel">{titel} {!pflicht && <span className="optional">(optional)</span>}</span>
-                {foto ? (
-                  <div className={`foto-vorschau${ziehFeld === feld ? " zieht" : ""}`} {...ziehen(feld)}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={foto.vorschau} alt={titel} />
-                    <button type="button" className="knopf-klein" onClick={() => entferneFoto(feld)}>Entfernen</button>
-                  </div>
-                ) : (
-                  <label className={`foto-upload${ziehFeld === feld ? " zieht" : ""}`} {...ziehen(feld)}>
-                    <input type="file" accept="image/*" onChange={(e) => waehleFoto(feld, e.target.files?.[0])} />
-                    <Symbol name={ladeFoto === feld ? "laden" : "kamera"} groesse={30} className="foto-symbol" />
-                    <span>{ladeFoto === feld ? "Wird geladen…" : ziehFeld === feld ? "Hier loslassen" : pflicht ? "Foto auswählen" : "Foto auswählen oder leer lassen"}</span>
-                    {ziehFeld !== feld && ladeFoto !== feld && <span className="zieh-hinweis">oder hierher ziehen</span>}
-                  </label>
-                )}
-                <p className="hinweis">{hinweis}</p>
-                {feld === "familie" && foto && (
-                  <div className="feld">
-                    <label htmlFor="familienfoto">Wer ist auf dem Foto?</label>
-                    <select id="familienfoto" value={angaben.familienfoto} onChange={(e) => setze("familienfoto", e.target.value)}>
-                      <option value="" disabled>Bitte wählen</option>
-                      {familienfotoOptionen.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-                    </select>
-                    <F name="familienfoto" />
-                  </div>
-                )}
-                <F name={`foto_${feld}`} />
-              </div>
-            );
-          })}
+          {fotoFelder.filter((f) => f.pflicht).map(renderFoto)}
         </div>
+
+        <details ref={optionaleFotosRef} style={{ marginTop: "1rem" }}>
+          <summary style={{ cursor: "pointer", fontWeight: 600, padding: "0.75rem 0" }}>
+            Weitere Fotos hinzufügen (optional)
+          </summary>
+          <p className="hinweis">Du hast keine weiteren Bilder? Kein Problem! Du kannst diesen Bereich einfach überspringen.</p>
+          <div className="foto-raster">
+            {[...fotoFelder.filter((f) => !f.pflicht && f.feld === "besteller"),
+              ...fotoFelder.filter((f) => !f.pflicht && f.feld !== "besteller")].map(renderFoto)}
+          </div>
+        </details>
+        <p className="hinweis"><strong>Ein Kinderfoto reicht für die Bestellung aus.</strong></p>
       </fieldset>
 
-      {/* ---------- Vorschau ---------- */}
-      <section hidden={schritt !== 4} className="karte vorschau">
-        <h2><Symbol name="buch" groesse={22} /> So spricht der Weihnachtsmann</h2>
-        <p className="hinweis">Lies den Text in Ruhe durch. Über „Zurück“ kannst du deine Angaben ändern.</p>
-        <ol className="skript">
-          {skript.map((s) => (
-            <li key={s.id}>
-              {s.text}
-              {s.foto && <span className="skript-foto"> · mit Foto</span>}
-            </li>
-          ))}
-        </ol>
-      </section>
-
       {/* ---------- 4. Kontakt & Einwilligung ---------- */}
-      <fieldset hidden={schritt !== 5} className="karte">
-        <legend><span className="nummer">5</span> Deine E-Mail und Einwilligung</legend>
+      <fieldset hidden={schritt !== 4} className="karte">
+        <legend><span className="nummer">4</span> Deine E-Mail und Einwilligung</legend>
 
         <div className="feld">
           <label htmlFor="email">Deine E-Mail-Adresse</label>
@@ -458,8 +459,8 @@ export default function BestellFormular({ preisCent, geschwisterVon }: Props) {
       </fieldset>
 
       {schritt > 1 && <button className="knopf-hell" type="button" disabled={sendet || ladeFoto !== null} onClick={() => wechseln(schritt-1)}>← Zurück</button>}
-      {schritt < 5 ? <button className="knopf-haupt" type="submit" disabled={ladeFoto !== null}>
-        {["Weiter zur Botschaft", "Weiter zu den Fotos", "Text ansehen", "Weiter zur Bestellung"][schritt-1]}
+      {schritt < 4 ? <button className="knopf-haupt" type="submit" disabled={ladeFoto !== null}>
+        {["Weiter zur Botschaft", "Weiter zu den Fotos", "Weiter zur Bestellung"][schritt-1]}
       </button> : <>
       {serverFehler && <p className="server-fehler" role="alert">{serverFehler}</p>}
       {Object.keys(fehler).length > 0 && !serverFehler && (
